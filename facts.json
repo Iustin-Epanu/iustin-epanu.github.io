@@ -83,7 +83,7 @@
         "More than 30 restaurants live on the platform",
         "Two founders"
       ],
-      "tech": "React SPA, Bun POS webhook server, Supabase; provider-agnostic POS adapter pattern with HMAC-verified webhooks and a capacity engine that maps occupancy to green, yellow and red.",
+      "tech": "React SPA, Bun webhook server and Supabase; a provider-agnostic POS connector pattern where webhooks are thin pings on per-venue secret URLs that trigger an authenticated re-fetch, backed by a 90-second reconciliation poller, plus a capacity engine that maps occupancy to green, yellow and red.",
       "proof": [
         "https://restonow.app",
         "https://ro.linkedin.com/company/restonowapp",

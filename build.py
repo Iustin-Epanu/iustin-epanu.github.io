@@ -1504,6 +1504,11 @@ def build():
         shutil.copyfile(os.path.join(ASSETS, name), os.path.join(OUT, name))
     write(".nojekyll", "")
     write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
+    # Search engine ownership files, copied verbatim (Google Search Console, Bing)
+    verify_dir = os.path.join(ROOT, "verification")
+    if os.path.isdir(verify_dir):
+        for name in sorted(os.listdir(verify_dir)):
+            shutil.copyfile(os.path.join(verify_dir, name), os.path.join(OUT, name))
 
     articles = load_articles()
     PAGED_PROJECTS.clear()

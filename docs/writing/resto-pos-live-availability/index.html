@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Resto turns a restaurant&#x27;s POS into live table availability | Iustin Epanu</title>
+<title>How Resto turns a restaurant&#x27;s POS into live table availability</title>
 <meta name="description" content="The adapter pattern, webhook security and capacity engine behind Resto&#x27;s live green, yellow and red restaurant availability.">
 <link rel="canonical" href="https://iustin-epanu.github.io/writing/resto-pos-live-availability/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -15,7 +15,7 @@
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Iustin Epanu">
-<meta property="og:title" content="How Resto turns a restaurant&#x27;s POS into live table availability | Iustin Epanu">
+<meta property="og:title" content="How Resto turns a restaurant&#x27;s POS into live table availability">
 <meta property="og:description" content="The adapter pattern, webhook security and capacity engine behind Resto&#x27;s live green, yellow and red restaurant availability.">
 <meta property="og:url" content="https://iustin-epanu.github.io/writing/resto-pos-live-availability/">
 <meta property="og:image" content="https://iustin-epanu.github.io/og-image.jpg">
@@ -23,14 +23,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Iustin Epanu">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ro_RO">
 <meta property="article:published_time" content="2026-10-22">
 <meta property="article:modified_time" content="2026-10-22">
 <meta property="article:author" content="https://iustin-epanu.github.io/about/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@iustinships">
 <meta name="twitter:creator" content="@iustinships">
-<meta name="twitter:title" content="How Resto turns a restaurant&#x27;s POS into live table availability | Iustin Epanu">
+<meta name="twitter:title" content="How Resto turns a restaurant&#x27;s POS into live table availability">
 <meta name="twitter:description" content="The adapter pattern, webhook security and capacity engine behind Resto&#x27;s live green, yellow and red restaurant availability.">
 <meta name="twitter:image" content="https://iustin-epanu.github.io/og-image.jpg">
 <meta name="twitter:image:alt" content="Iustin Epanu">
@@ -48,7 +47,10 @@
       "inLanguage": "en",
       "url": "https://iustin-epanu.github.io/writing/resto-pos-live-availability/",
       "mainEntityOfPage": "https://iustin-epanu.github.io/writing/resto-pos-live-availability/",
-      "image": "https://iustin-epanu.github.io/og-image.jpg",
+      "image": [
+        "https://iustin-epanu.github.io/og-image.jpg",
+        "https://iustin-epanu.github.io/iustin-epanu.jpg"
+      ],
       "author": {
         "@type": "Person",
         "@id": "https://iustin-epanu.github.io/#person",
@@ -62,7 +64,10 @@
         "@id": "https://iustin-epanu.github.io/#website"
       },
       "about": {
-        "@id": "https://iustin-epanu.github.io/projects/resto/#project"
+        "@type": "CreativeWork",
+        "@id": "https://iustin-epanu.github.io/projects/resto/#project",
+        "name": "Resto",
+        "url": "https://iustin-epanu.github.io/projects/resto/"
       }
     },
     {
@@ -120,7 +125,7 @@
 <div class="prose">
 <p>Resto answers one question: which restaurants near me have a table free right now? Not next Friday, not after a booking form. Right now, so you can just walk in. The whole product depends on that answer being true, and the only place the truth lives is the restaurant's point of sale system, the POS the staff already use to open and close tables.</p>
 
-<p>This post walks through how we get from a POS to a green, yellow or red dot on a phone: the provider-agnostic adapter layer, how we verify webhooks, the capacity engine, and the stack that holds it together. Resto has two founders, and I am one of them. Around 1,600 restaurants are mapped across Romania and more than 30 are live on the platform, so the design below has to work for many venues running many different systems.</p>
+<p>This post walks through how we get from a POS to a green, yellow or red dot on a phone: the provider-agnostic adapter layer, how webhooks are secured, the capacity engine, and the stack that holds it together. Resto has two founders, and I am one of them. Around 1,600 restaurants are mapped across Romania and more than 30 are live on the platform, so the design below has to work for many venues running many different systems.</p>
 
 <h2>The problem: every POS speaks its own language</h2>
 
@@ -130,7 +135,7 @@
 
 <h2>The adapter pattern</h2>
 
-<p>The first version of the contract was event based. Each POS adapter had exactly two jobs: prove a webhook was genuine, and translate the vendor's payload into a small lifecycle of ticket events.</p>
+<p>The first version of the contract was event based, and it no longer exists in the codebase. Each POS adapter had exactly two jobs: prove a webhook was genuine, and translate the vendor's payload into a small lifecycle of ticket events.</p>
 
 <pre><code>export type TicketState = "TICKET_OPENED" | "TICKET_PAID" | "TICKET_CLOSED";
 
@@ -152,9 +157,9 @@ export interface PosAdapter {
 
 <p>Three states is deliberately tiny. A POS might emit a dozen event types (order created, line item added, fulfillment updated, payment approved), but for availability we only care whether a table just became busy or just became free. <code>normalize</code> returns an array because some systems batch several changes into one call. Adding a provider meant one new file in an <code>adapters/</code> folder and one line in a registry. The webhook server and the React side never imported a vendor type.</p>
 
-<h3>HMAC-verified webhooks at the edge</h3>
+<h3>How the first version verified webhooks</h3>
 
-<p>A webhook endpoint is a public URL that changes what every diner on the app sees. If anyone can POST to it, anyone can mark a restaurant as full. For providers that sign their webhooks, the adapter recomputes an HMAC-SHA256 over the raw request body with a shared secret and compares it to the signature header. Bun ships the Web Crypto API, so this needs no dependencies:</p>
+<p>A webhook endpoint is a public URL that changes what every diner on the app sees. If anyone can POST to it, anyone can mark a restaurant as full. The push design assumed providers would sign their webhooks, so the adapter recomputed an HMAC-SHA256 over the raw request body with a shared secret and compared it to the signature header. Bun ships the Web Crypto API, so this needed no dependencies:</p>
 
 <pre><code>const enc = new TextEncoder();
 const key = await crypto.subtle.importKey(
@@ -165,13 +170,13 @@ const mac = await crypto.subtle.sign("HMAC", key, enc.encode(rawBody));
 const expected = btoa(String.fromCharCode(...new Uint8Array(mac)));
 return timingSafeEqual(expected, signatureHeader);</code></pre>
 
-<p>Two details matter here. First, the HMAC is computed over the <em>raw</em> body, read before any JSON parsing, because re-serializing parsed JSON can change whitespace or key order and break the match. Second, the comparison is constant time: it XORs every character and only checks the result at the end, so response timing does not leak how many leading characters were correct. A failed check is rejected with a 401 before the payload is even normalized.</p>
+<p>Two details mattered. First, the HMAC was computed over the <em>raw</em> body, read before any JSON parsing, because re-serializing parsed JSON can change whitespace or key order and break the match. Second, the comparison was constant time: it XORed every character and only checked the result at the end, so response timing could not leak how many leading characters were correct. A failed check was rejected with a 401 before the payload was even normalized.</p>
 
 <h2>What changed: thin pings and authed re-fetch</h2>
 
 <p>Then we read the documentation of the POS systems our venues actually run, and the push model ran into reality. Some providers send webhooks with no signature at all. Others only notify you about resources your own app created, which means a waiter opening a bill never triggers anything. You cannot HMAC-verify a signature that does not exist.</p>
 
-<p>So the live integration moved to a pull model built on the same principle, one contract per provider and one normalized shape for everyone else:</p>
+<p>The payload formats that push path expected never matched a real provider, so it was removed, and the live integration moved to a pull model built on the same principle, one contract per provider and one normalized shape for everyone else:</p>
 
 <pre><code>export interface TableSnapshot {
   provider: string;
@@ -188,14 +193,14 @@ export interface PosConnector {
   subscribeWebhook?(conn: PosConnectionRow, callbackUrl: string): Promise&lt;void&gt;;
 }</code></pre>
 
-<p>The key idea is that <strong>an inbound request never carries state we trust</strong>. A webhook is treated as a thin ping that only says "something changed". When a valid ping arrives, the server schedules an authenticated fetch of the venue's tables from the provider's API, and that fetch is the only way occupancy enters the system. A forged ping can, at worst, waste one API call. It can never inject a wrong number. Where a provider does sign its requests, the signature check still runs first; where it does not, the security comes from the ping then fetch pattern plus a few layers around it:</p>
+<p>The key idea is that <strong>an inbound request never carries state we trust</strong>. A webhook is treated as a thin ping that only says "something changed". When a valid ping arrives, the server schedules an authenticated fetch of the venue's tables from the provider's API, and that fetch is the only way occupancy enters the system. A forged ping can, at worst, waste one API call. It can never inject a wrong number. There is no signature check on this path, because the pings it receives are not signed. <code>verifyPing</code> only checks that a ping is coherent for the connection it arrived on, and the security comes from the ping then fetch pattern plus a few layers around it:</p>
 
 <ul>
   <li><strong>Per-venue secret paths.</strong> Each connection gets its own long random token in the callback URL (<code>/webhook/:provider/:venueToken</code>). Unknown tokens get a 404, and a routed token always gets a 202, so callers cannot probe which payloads parse.</li>
   <li><strong>A two-level rate budget.</strong> Roughly 300 pings per minute per IP, then 60 per minute per venue token. One POS cloud pinging on behalf of many venues never starves the others.</li>
   <li><strong>Debouncing.</strong> A busy Saturday service can fire many events a minute. Each ping re-arms a short per-venue timer, so a burst collapses into one fetch about two seconds after the last ping.</li>
   <li><strong>A reconciliation poller.</strong> Every 90 seconds the server pulls a snapshot for each connected venue, which covers providers that only support polling and any ping that got lost.</li>
-  <li><strong>An audit log.</strong> Every hit is written to a <code>webhook_logs</code> table with its status code and whether it verified, which makes debugging an integration far less of a guessing game.</li>
+  <li><strong>An audit log.</strong> Every hit is written to a <code>webhook_logs</code> table with its status code and whether the ping was coherent, which makes debugging an integration far less of a guessing game.</li>
 </ul>
 
 <p>Data minimization is enforced in this layer too. Connectors call table and occupancy endpoints only. They never touch bills, order contents or customer records, and those code paths simply do not exist. All we need to know is whether a table is occupied and how many seats it has.</p>
@@ -232,9 +237,9 @@ export function deriveCapacityLevel(occupied: number, capacity: number): Capacit
 
 <h2>What I would tell someone building the same thing</h2>
 
-<p>Normalize at the boundary and be stubborn about it. The adapter contract has already survived one complete change of integration model, from signed push events to pings and pulls, and the consumer app did not notice, because it only ever saw tables and a colour.</p>
+<p>Normalize at the boundary and be stubborn about it. The boundary has already survived one complete change of integration model, from signed push events to pings and pulls. The contract behind it was rewritten, but the consumer app did not notice, because it only ever saw tables and a colour.</p>
 
-<p>Do not trust webhook bodies for state if you can avoid it. HMAC is the right tool when a provider signs its requests, but an authenticated re-fetch makes forgery boring. And put the business rule in one tiny pure function with named thresholds. When someone asks why a venue is yellow, the answer should be a single file.</p>
+<p>Do not trust webhook bodies for state if you can avoid it. HMAC is the right tool when a provider signs its requests; when it does not, an authenticated re-fetch makes forgery boring. And put the business rule in one tiny pure function with named thresholds. When someone asks why a venue is yellow, the answer should be a single file.</p>
 
 <h2>About the author</h2>
 

@@ -42,6 +42,7 @@ OG_FILE = "og-image.jpg"
 
 PERSON_ID = BASE_URL + "#person"
 WEBSITE_ID = BASE_URL + "#website"
+RESTO_ORG_ID = BASE_URL + "#resto"
 
 EM_DASH = chr(0x2014)
 EN_DASH = chr(0x2013)
@@ -91,6 +92,40 @@ PROJECT_TECH = {
 
 # Projects built as part of a team (schema uses contributor instead of creator).
 TEAM_PROJECTS = {"resto", "cadpilot", "cnc-assistant"}
+
+# Projects that get a page of their own: Resto, plus every project an article is
+# about. The others are listed in full on /projects/ under an anchor, so there
+# are no near-empty pages. Filled in by build().
+PAGED_PROJECTS = set()
+
+# Short, complete descriptions for cards, meta descriptions and llms.txt. Each one
+# only rewords what the project's entry in facts.json already says.
+PROJECT_BLURB = {
+    "resto": "Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.",
+    "cadpilot": "CADPilot is an AI copilot for CAD tools that turns prompts or 2D sketches into parametric 3D models, made by a team of four at Innovation Labs 2026.",
+    "cnc-assistant": "An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time, made at Craiova Hackathon 2025.",
+    "resto-outreach": "A Python pipeline that finds venues on Google Places and sends them onboarding emails for Resto, scheduled on GitHub Actions.",
+}
+
+# Summaries in facts.json that have no subject, reworded so a quoted line still
+# says who did the work. Same facts, different sentence.
+SUMMARY_WORDING = {
+    "imperium-site": "Iustin Epanu designed, built and hosts imperiumteam.ro, the static website of Imperium Team SRL, a Romanian road-freight and freight-forwarding company.",
+}
+
+# Result lines in facts.json, reworded as prose. Same facts.
+RESULT_WORDING = {
+    "Participated; the team did not advance. No ranking.": "The team took part and did not advance; there was no ranking.",
+    "Participated. No ranking.": "Took part; there was no ranking.",
+}
+
+# Resto figures, worded for pages that are about him rather than the company.
+FIGURE_WORDING = {"Two founders": "One of two founders"}
+
+# Parts of facts.json that no longer describe the live code and are left out
+# until the owner rewrites them. The signed push path (HMAC) was removed from
+# the Resto codebase; the live integration takes unsigned pings and re-fetches.
+STALE_CLAIMS = (" with HMAC-verified webhooks",)
 
 PROFILE_LABELS = {
     "linkedin.com/in/": "LinkedIn",
@@ -153,6 +188,32 @@ def profile_label(url):
 
 def short_url(url):
     return re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
+
+
+def project_href(pid):
+    return f"/projects/{pid}/" if pid in PAGED_PROJECTS else f"/projects/#{pid}"
+
+
+def link(path):
+    """Point /projects/<id>/ at the project's anchor when it has no page of its own."""
+    m = re.fullmatch(r"/projects/([a-z0-9-]+)/", path)
+    return project_href(m.group(1)) if m else path
+
+
+def without_stale(text):
+    for claim in STALE_CLAIMS:
+        text = text.replace(claim, "")
+    return text
+
+
+def visible_one_liner(p):
+    """The one-liner without the legal-name parenthetical, for pages that show
+    the legal name on its own line right below."""
+    return p["oneLiner"].replace(f" ({p['legalName']})", "")
+
+
+def blurb(v):
+    return PROJECT_BLURB.get(v["id"], v["summary"])
 
 
 def proof_label(url):
@@ -294,9 +355,40 @@ def make_images(facts):
 # Structured data
 # --------------------------------------------------------------------------
 
+def resto_org_schema(facts):
+    resto = next(w for w in facts["work"] if w["id"] == "resto")
+    return {
+        "@type": "Organization",
+        "@id": RESTO_ORG_ID,
+        "name": resto["org"],
+        "url": resto["url"],
+        "sameAs": [u for u in resto["proof"] if "linkedin.com/company/" in u or "launchup.club/startups/" in u],
+        "founder": {"@id": PERSON_ID},
+    }
+
+
+def split_proof(facts, urls):
+    """Sort a project's proof links for schema.org. sameAs is only for URLs that
+    are the project itself (its site or repository). Posts about it go under
+    subjectOf. Person profiles and the Resto company pages are left out, so no
+    other entity is ever merged with the person or with the organisation."""
+    person = set(facts["sameAs"])
+    same, about = [], []
+    for u in urls:
+        if u in person or "youtube.com/" in u:
+            continue
+        if "linkedin.com/company/" in u or "launchup.club/startups/" in u:
+            continue  # these identify the Resto organisation, see resto_org_schema
+        if "linkedin.com/posts/" in u:
+            about.append({"@type": "SocialMediaPosting", "url": u})
+        else:
+            same.append(u)
+    return same, about
+
+
 def person_schema(facts, avatar_size):
     p = facts["person"]
-    resto = next(w for w in facts["work"] if w["id"] == "resto")
+    edu = facts["education"][0]
     cert = facts["certifications"][0]
     return {
         "@type": "Person",
@@ -316,18 +408,17 @@ def person_schema(facts, avatar_size):
         "url": BASE_URL,
         "email": "mailto:" + p["email"],
         "jobTitle": "Co-founder",
-        "worksFor": {
-            "@type": "Organization",
-            "name": resto["org"],
-            "url": resto["url"],
-            "sameAs": [u for u in resto["proof"] if "linkedin.com/company/" in u or "launchup.club" in u],
-        },
+        "worksFor": resto_org_schema(facts),
         "affiliation": {
             "@type": "CollegeOrUniversity",
             "name": "Babeș-Bolyai University",
-            "alternateName": ["UBB", "Universitatea Babeș-Bolyai"],
-            "url": "https://www.ubbcluj.ro/",
-            "address": {"@type": "PostalAddress", "addressLocality": "Cluj-Napoca", "addressCountry": "RO"},
+            "alternateName": "UBB",
+            "department": {
+                "@type": "Organization",
+                "name": "Faculty of Mathematics and Computer Science",
+                "url": edu["institutionUrl"],
+            },
+            "address": {"@type": "PostalAddress", "addressLocality": edu["city"], "addressCountry": "RO"},
         },
         "hasCredential": {
             "@type": "EducationalOccupationalCredential",
@@ -431,16 +522,23 @@ class Site:
 
     def render(self, path, title, description, body, schema, *, lang="en", section=None,
                alternates=None, og_type="website", og_extra="", noindex=False,
-               lastmod=None, out_file=None, in_sitemap=True):
+               lastmod=None, out_file=None, in_sitemap=True, canonical=True):
         f = self.facts
-        canonical = abs_url(path)
+        url = abs_url(path)
+        # The 404 page is served at every missing address, so it names no canonical.
+        canonical_html = f'<link rel="canonical" href="{esc(url)}">\n' if canonical else ""
+        og_url_html = f'<meta property="og:url" content="{esc(url)}">\n' if canonical else ""
         alt_html = ""
         if alternates:
             for hl, href in alternates:
                 alt_html += f'<link rel="alternate" hreflang="{hl}" href="{esc(abs_url(href))}">\n'
         robots = "noindex, follow" if noindex else "index, follow, max-image-preview:large"
         locale = "ro_RO" if lang == "ro" else "en_US"
-        alt_locale = "en_US" if lang == "ro" else "ro_RO"
+        # Only pages that really have a version in the other language say so.
+        alt_locale_html = ""
+        if alternates:
+            alt_locale = "en_US" if lang == "ro" else "ro_RO"
+            alt_locale_html = f'<meta property="og:locale:alternate" content="{alt_locale}">\n'
         nav_items = []
         for href, en, ro in NAV:
             label = ro if lang == "ro" else en
@@ -464,8 +562,7 @@ class Site:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<link rel="canonical" href="{esc(canonical)}">
-{alt_html}<meta name="robots" content="{robots}">
+{canonical_html}{alt_html}<meta name="robots" content="{robots}">
 <meta name="author" content="{esc(p["name"])}">
 <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
@@ -476,14 +573,12 @@ class Site:
 <meta property="og:site_name" content="{esc(p["name"])}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
-<meta property="og:url" content="{esc(canonical)}">
-<meta property="og:image" content="{esc(abs_url(OG_FILE))}">
+{og_url_html}<meta property="og:image" content="{esc(abs_url(OG_FILE))}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(p["name"])}">
 <meta property="og:locale" content="{locale}">
-<meta property="og:locale:alternate" content="{alt_locale}">
-{og_extra}<meta name="twitter:card" content="summary_large_image">
+{alt_locale_html}{og_extra}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@iustinships">
 <meta name="twitter:creator" content="@iustinships">
 <meta name="twitter:title" content="{esc(title)}">
@@ -511,7 +606,7 @@ class Site:
 <ul>
 <li><a href="{esc(linkedin)}" rel="me">LinkedIn</a></li>
 <li><a href="{esc(github)}" rel="me">GitHub</a></li>
-<li><a href="mailto:{esc(p["email"])}">Email</a></li>
+<li><a href="mailto:{esc(p["email"])}">{"E-mail" if lang == "ro" else "Email"}</a></li>
 </ul>
 </div>
 </footer>
@@ -557,35 +652,39 @@ def accomplishments(facts):
     return [
         {
             "en": "Studying for a BSc in Artificial Intelligence at Babeș-Bolyai University, in one of the first cohorts of UBB's new AI programme",
-            "ro": "Licență în Inteligență Artificială la Universitatea Babeș-Bolyai, într-una dintre primele generații ale noului program de Inteligență Artificială",
+            "ro": "Student la programul de licență în Inteligență Artificială al Universității Babeș-Bolyai, într-una dintre primele generații ale noului program",
             "when_en": f"{month(edu['start'])} to present (Year 2)",
-            "when_ro": f"{month(edu['start'], 'ro')} până în prezent (anul 2)",
+            "when_ro": f"din {month(edu['start'], 'ro')} până în prezent (anul 2)",
             "proof": edu["institutionUrl"], "link": "/about/#education",
+            # The faculty site shows the programme exists, not his enrolment.
+            "proof_en": "Faculty website", "proof_ro": "Site-ul facultății",
         },
         {
             "en": "Year 1 average of 9.83 / 10",
             "ro": "Media anului 1: 9,83 / 10",
-            "when_en": "Year 1, 2025/2026", "when_ro": "Anul 1, 2025/2026",
+            "when_en": "Year 1, 2025/2026", "when_ro": "anul 1, 2025/2026",
             "proof": None, "link": "/about/#education",
         },
         {
             "en": "Co-founded Resto, live restaurant availability straight from the POS: more than 30 restaurants live, around 1,600 mapped across Romania",
-            "ro": "Cofondator Resto, disponibilitatea restaurantelor în timp real, direct din POS: peste 30 de restaurante active, aproximativ 1.600 cartografiate în România",
-            "when_en": f"{resto['start']} to present", "when_ro": f"{resto['start']} până în prezent",
+            "ro": "A cofondat Resto, aplicația care arată disponibilitatea restaurantelor în timp real, direct din POS: peste 30 de restaurante active, aproximativ 1.600 de restaurante adăugate pe hartă în toată România",
+            "when_en": f"{resto['start']} to present", "when_ro": f"din {resto['start']} până în prezent",
             "proof": resto["url"], "link": "/projects/resto/",
         },
         {
             "en": "Launched Resto on LaunchUp, in week 2",
             "ro": "Lansarea Resto pe LaunchUp, în săptămâna 2",
-            "when_en": "20 to 26 July 2026", "when_ro": "20 până la 26 iulie 2026",
+            "when_en": "20 to 26 July 2026", "when_ro": "între 20 și 26 iulie 2026",
             "proof": launch["proof"][0], "link": "/projects/resto/",
         },
         {
             "en": "Data Scientist at Imperium Team SRL: machine learning on historical road-freight data and automated transport paperwork",
             "ro": "Data Scientist la Imperium Team SRL: machine learning pe date istorice de transport rutier de marfă și automatizarea documentelor de transport",
             "when_en": f"{month(imp['start'])} to {month(imp['end'])}",
-            "when_ro": f"{month(imp['start'], 'ro')} până în {month(imp['end'], 'ro')}",
+            "when_ro": f"din {month(imp['start'], 'ro')} până în {month(imp['end'], 'ro')}",
             "proof": linkedin, "link": "/about/#work-imperium",
+            # His own profile: self-reported, so it is labelled that way.
+            "proof_en": "LinkedIn profile (self-reported)", "proof_ro": "Profil LinkedIn (autodeclarat)",
         },
         {
             "en": "CADPilot, an AI copilot for CAD tools, at the Innovation Labs 2026 national hackathon in Bucharest (pitcher, organiser, data researcher; the team did not advance)",
@@ -596,7 +695,7 @@ def accomplishments(facts):
         {
             "en": "AI assistant for CNC factories at Craiova Hackathon 2025 (pitcher, organiser, data researcher; no ranking)",
             "ro": "Asistent AI pentru fabrici CNC, la Craiova Hackathon 2025 (pitcher, organizator, cercetare de date; fără clasament)",
-            "when_en": "17 to 19 October 2025", "when_ro": "17 până la 19 octombrie 2025",
+            "when_en": "17 to 19 October 2025", "when_ro": "între 17 și 19 octombrie 2025",
             "proof": cnc["proof"][0], "link": "/projects/cnc-assistant/",
         },
         {
@@ -628,10 +727,16 @@ def accomplishments_table(facts, lang="en"):
         what = r[lang]
         when = r["when_" + lang]
         if r["proof"]:
-            proof = ext_link(r["proof"], short_url(r["proof"]) if "linkedin.com/posts/" not in r["proof"] else "LinkedIn post")
+            if r.get("proof_" + lang):
+                label = r["proof_" + lang]
+            elif "linkedin.com/posts/" in r["proof"]:
+                label = "Postare LinkedIn" if lang == "ro" else "LinkedIn post"
+            else:
+                label = short_url(r["proof"])
+            proof = ext_link(r["proof"], label)
         else:
             proof = f'<span class="muted">{none_label}</span>'
-        what_html = f'<a href="{r["link"]}">{esc(what)}</a>' if lang == "en" else esc(what)
+        what_html = f'<a href="{link(r["link"])}">{esc(what)}</a>' if lang == "en" else esc(what)
         rows.append(
             f'<tr><td class="what" data-label="{head[0]}">{what_html}</td>'
             f'<td class="when" data-label="{head[1]}">{esc(when)}</td>'
@@ -661,12 +766,16 @@ def project_view(facts, proj):
         w = get(facts, "work", "resto")
         v["summary"] = w["summary"]
         v["role"] = w["role"]
-        v["tech"] = w["tech"]
+        v["tech"] = without_stale(w["tech"])
         v["figures"] = w["publicFigures"]
         v["proof"] = w["proof"]
         v["year"] = f"{w['start']} to present"
     elif proj["id"] in PROJECT_TECH:
         v["tech"] = PROJECT_TECH[proj["id"]]
+    if proj["id"] in SUMMARY_WORDING:
+        v["summary"] = SUMMARY_WORDING[proj["id"]]
+    if v.get("result") in RESULT_WORDING:
+        v["result"] = RESULT_WORDING[v["result"]]
     v.setdefault("proof", [proj["url"]] if proj.get("url") else [])
     return v
 
@@ -730,6 +839,7 @@ def build_home(site):
     title = "Iustin Epanu, AI student at Babeș-Bolyai University and co-founder of Resto"
     desc = ("Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University "
             "in Cluj-Napoca and co-founder of Resto, a live restaurant availability app.")
+    # The legal name has its own line right under the lede, so the lede skips it.
     body = f"""<div class="wrap wide">
 <section class="hero">
 {avatar_img(site)}
@@ -738,8 +848,8 @@ def build_home(site):
 <h1>Iustin Epanu</h1>
 </div>
 </section>
-<p class="lede">{esc(p["oneLiner"])}</p>
-<p class="legal">Legal name: <strong>{esc(p["legalName"])}</strong></p>
+<p class="lede">{esc(visible_one_liner(p))}</p>
+<p class="legal">Legal name: <strong>{esc(p["legalName"])}</strong>. He goes by Iustin.</p>
 {main_profiles_html(f)}
 
 <h2 id="accomplishments">Accomplishments</h2>
@@ -747,8 +857,8 @@ def build_home(site):
 
 <h2>More about Iustin</h2>
 <ul class="cards">
-<li><a class="card" href="/about/"><strong>About</strong><span>Education, work, projects, skills and every profile that belongs to him.</span></a></li>
-<li><a class="card" href="/projects/"><strong>Projects</strong><span>Resto, hackathon builds and open source work, with proof links.</span></a></li>
+<li><a class="card" href="/about/"><strong>About</strong><span>Education, work, projects, skills and his official profiles.</span></a></li>
+<li><a class="card" href="/projects/"><strong>Projects</strong><span>Resto, hackathon projects and open source work, with proof links.</span></a></li>
 <li><a class="card" href="/writing/"><strong>Writing</strong><span>Notes and articles about what he is building.</span></a></li>
 <li><a class="card" href="/cv/"><strong>CV</strong><span>A one page, printable CV.</span></a></li>
 <li><a class="card" href="/faq/"><strong>FAQ</strong><span>Short answers to common questions, including about his name.</span></a></li>
@@ -771,9 +881,9 @@ def build_ro(site):
     f = site.facts
     p = f["person"]
     title = "Iustin Epanu, student la Inteligență Artificială și cofondator Resto"
-    lede = ("Iustin Epanu (George-Iustin Epanu) este un student român la Inteligență Artificială "
-            "la Universitatea Babeș-Bolyai din Cluj-Napoca și cofondatorul Resto, o aplicație care "
-            "arată disponibilitatea restaurantelor în timp real, direct din sistemul POS al restaurantului.")
+    lede = ("Iustin Epanu este un student român la Inteligență Artificială "
+            "la Universitatea Babeș-Bolyai din Cluj-Napoca și unul dintre cei doi cofondatori ai aplicației "
+            "Resto, care arată disponibilitatea restaurantelor în timp real, direct din sistemul POS al restaurantului.")
     desc = ("Iustin Epanu (George-Iustin Epanu), student român la Inteligență Artificială la "
             "Universitatea Babeș-Bolyai din Cluj-Napoca și cofondator al aplicației Resto.")
     body = f"""<div class="wrap wide">
@@ -785,7 +895,7 @@ def build_ro(site):
 </div>
 </section>
 <p class="lede">{esc(lede)}</p>
-<p class="legal">Nume legal: <strong>{esc(p["legalName"])}</strong></p>
+<p class="legal">Nume legal: <strong>{esc(p["legalName"])}</strong>. Folosește prenumele Iustin. Profilurile sale oficiale sunt listate pe <a href="/about/#profiles" hreflang="en">pagina Despre</a>.</p>
 {main_profiles_html(f)}
 
 <h2 id="realizari">Realizări</h2>
@@ -794,7 +904,7 @@ def build_ro(site):
 <h2>Mai multe despre Iustin</h2>
 <p>Paginile de mai jos sunt în limba engleză.</p>
 <ul class="cards">
-<li><a class="card" href="/about/" hreflang="en"><strong>Despre</strong><span>Studii, experiență, proiecte, competențe și toate profilurile sale.</span></a></li>
+<li><a class="card" href="/about/" hreflang="en"><strong>Despre</strong><span>Studii, experiență, proiecte, competențe și profilurile sale oficiale.</span></a></li>
 <li><a class="card" href="/projects/" hreflang="en"><strong>Proiecte</strong><span>Resto, proiecte de hackathon și cod open source, cu linkuri de dovadă.</span></a></li>
 <li><a class="card" href="/writing/" hreflang="en"><strong>Articole</strong><span>Note și articole despre ce construiește.</span></a></li>
 <li><a class="card" href="/cv/" hreflang="en"><strong>CV</strong><span>Un CV de o pagină, gata de tipărit.</span></a></li>
@@ -802,9 +912,10 @@ def build_ro(site):
 <li><a class="card" href="/" hreflang="en" lang="en"><strong>English</strong><span>The English version of this page.</span></a></li>
 </ul>
 </div>"""
-    page = profile_page_schema(f, "/ro/", title, {"@id": PERSON_ID}, lang="ro")
+    # Each page's structured data is read on its own, so the full Person goes here too.
+    page = profile_page_schema(f, "/ro/", title, person_schema(f, site.avatar_size), lang="ro")
     page["description"] = lede
-    schema = graph(page, breadcrumb_schema([("Iustin Epanu", "/"), ("Română", "/ro/")]))
+    schema = graph(website_schema(f), page, breadcrumb_schema([("Iustin Epanu", "/"), ("Română", "/ro/")]))
     site.render("/ro/", title, desc, body, schema, lang="ro", section="/ro/",
                 alternates=[("en", "/"), ("ro", "/ro/"), ("x-default", "/")], og_type="profile",
                 og_extra=profile_og(f))
@@ -817,13 +928,18 @@ def build_about(site, articles):
     resto = get(f, "work", "resto")
     imp = get(f, "work", "imperium")
     cert = f["certifications"][0]
-    title = "About Iustin Epanu (George-Iustin Epanu)"
+    title = "About Iustin Epanu"
     desc = clip("About Iustin Epanu: Romanian AI student at Babeș-Bolyai University in Cluj-Napoca, "
                 "co-founder of Resto, former data scientist. Education, work, projects and profiles.")
     trail = [("Iustin Epanu", "/"), ("About", "/about/")]
 
+    def about_summary(pr):
+        if pr["id"] == "resto":  # described in full under Work, just above
+            return 'live restaurant availability app (see <a href="#work-resto">Work</a> above)'
+        return esc(project_view(f, pr)["summary"])
+
     projects_html = "\n".join(
-        f'<li><a href="/projects/{esc(pr["id"])}/">{esc(pr["name"])}</a> ({esc(pr["year"])}): {esc(project_view(f, pr)["summary"])}</li>'
+        f'<li><a href="{project_href(pr["id"])}">{esc(pr["name"])}</a> ({esc(pr["year"])}): {about_summary(pr)}</li>'
         for pr in f["projects"]
     )
     community_html = "\n".join(
@@ -832,32 +948,27 @@ def build_about(site, articles):
         for c in f["community"]
     )
     skills_html = "\n".join(
-        f'<li><a href="{SKILL_LINKS[s]}">{esc(s)}</a></li>' if s in SKILL_LINKS else f"<li><span>{esc(s)}</span></li>"
+        f'<li><a href="{link(SKILL_LINKS[s])}">{esc(s)}</a></li>' if s in SKILL_LINKS else f"<li><span>{esc(s)}</span></li>"
         for s in p["knowsAbout"]
     )
     profiles_html = "\n".join(
         f'<li><strong>{esc(profile_label(u))}</strong>: {ext_link(u, short_url(u), rel="me")}</li>'
         for u in f["sameAs"]
     )
-    figures = "".join(f"<li>{esc(x)}</li>" for x in resto["publicFigures"])
+    figures = "".join(f"<li>{esc(FIGURE_WORDING.get(x, x))}</li>" for x in resto["publicFigures"])
     langs = "".join(f"<li>{esc(x)}</li>" for x in p["languages"])
     highlights = "".join(f"<li>{esc(x)}</li>" for x in edu["highlights"])
-    writing_note = ""
-    if articles:
-        writing_note = (f'<p>He also writes about his work: see <a href="/writing/">Writing</a> '
-                        f'({len(articles)} article{"s" if len(articles) != 1 else ""}).</p>')
-
     body = f"""<div class="wrap">
 {crumbs_html(trail)}
 <header class="page-head">
 {avatar_img(site, "avatar small")}
 <h1 style="margin-top:1.5rem">About Iustin Epanu</h1>
-<p class="lede">{esc(p["oneLiner"])}</p>
+<p class="lede">{esc(visible_one_liner(p))}</p>
 </header>
 
 <h2 id="who">Who he is</h2>
-<p>Iustin Epanu is a Romanian student of artificial intelligence, based in Cluj-Napoca. His full legal name is {esc(p["legalName"])}; he goes by Iustin. He is in Year 2 of a BSc in Artificial Intelligence at Babeș-Bolyai University and co-founded <a href="/projects/resto/">Resto</a> in 2026. From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
-{writing_note}
+<p>His full legal name is {esc(p["legalName"])}; he goes by Iustin. He is in Year 2 of a BSc in Artificial Intelligence at Babeș-Bolyai University and co-founded <a href="/projects/resto/">Resto</a> in 2026. From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
+
 <h2 id="education">Education</h2>
 <div class="entry">
 <h3>{esc(edu["degree"])}</h3>
@@ -902,7 +1013,7 @@ def build_about(site, articles):
 </ul>
 
 <h2 id="profiles">Where to find him</h2>
-<p>These are the only profiles that belong to Iustin Epanu.</p>
+<p>These are Iustin Epanu's official profiles.</p>
 <ul class="plain">
 {profiles_html}
 <li><strong>Email</strong>: <a href="mailto:{esc(p["email"])}">{esc(p["email"])}</a></li>
@@ -916,50 +1027,93 @@ def build_about(site, articles):
                 og_extra=profile_og(f))
 
 
+def project_facts_rows(v):
+    rows = [("Year", esc(v["year"]))]
+    if v.get("role"):
+        rows.append(("Role", esc(v["role"])))
+    if v.get("event"):
+        rows.append(("Event", esc(v["event"])))
+    if v.get("result"):
+        rows.append(("Result", esc(v["result"])))
+    if v.get("tech"):
+        rows.append(("Tech", esc(v["tech"])))
+    if v.get("url"):
+        rows.append(("Website", ext_link(v["url"])))
+    return rows
+
+
+def project_schema(facts, pr, v, url):
+    same, about = split_proof(facts, v["proof"])
+    work = {
+        "@type": "CreativeWork",
+        "@id": url + "#project",
+        "name": pr["name"],
+        "description": v["summary"],
+        "url": url,
+        "dateCreated": pr["year"],
+        ("contributor" if pr["id"] in TEAM_PROJECTS else "creator"): {"@id": PERSON_ID},
+    }
+    if pr["id"] == "resto":
+        work["producer"] = {"@id": RESTO_ORG_ID}
+    if same:
+        work["sameAs"] = same
+    if about:
+        work["subjectOf"] = about
+    return work
+
+
 def build_projects(site, articles):
     f = site.facts
     trail = [("Iustin Epanu", "/"), ("Projects", "/projects/")]
-    cards = []
+    cards, more = [], []
     for pr in f["projects"]:
         v = project_view(f, pr)
-        cards.append(
-            f'<li><a class="card" href="/projects/{esc(pr["id"])}/"><span class="year">{esc(pr["year"])}</span>'
-            f'<strong>{esc(pr["name"])}</strong><span>{esc(clip(v["summary"], 140))}</span></a></li>'
-        )
+        if pr["id"] in PAGED_PROJECTS:
+            cards.append(
+                f'<li><a class="card" href="/projects/{esc(pr["id"])}/"><span class="year">{esc(pr["year"])}</span>'
+                f'<strong>{esc(pr["name"])}</strong><span>{esc(blurb(v))}</span></a></li>'
+            )
+            continue
+        meta = [esc(v["year"])]
+        if v.get("event"):
+            meta.append(esc(v["event"]))
+        lines = [f'<p class="meta">{". ".join(meta)}</p>', f'<p>{esc(v["summary"])}</p>']
+        if v.get("role"):
+            lines.append(f'<p><strong>Role:</strong> {esc(v["role"])}. <strong>Result:</strong> {esc(v.get("result", ""))}</p>')
+        if v.get("tech"):
+            lines.append(f'<p><strong>Tech:</strong> {esc(v["tech"])}</p>')
+        if v["proof"]:
+            lines.append("<p><strong>Proof:</strong> " + ", ".join(ext_link(u, proof_label(u)) for u in v["proof"]) + "</p>")
+        more.append(f'<div class="entry" id="{esc(pr["id"])}">\n<h3>{esc(pr["name"])}</h3>\n' + "\n".join(lines) + "\n</div>")
     title = "Projects by Iustin Epanu"
     desc = "Projects by Iustin Epanu: Resto, CADPilot, an AI assistant for CNC factories, resto-outreach, imperiumteam.ro and more, each with proof links."
+    more_html = ""
+    if more:
+        more_html = '<h2 id="more">More projects</h2>\n' + "\n".join(more)
     body = f"""<div class="wrap wide">
 {crumbs_html(trail)}
 <header class="page-head">
 <h1>Projects</h1>
-<p class="lede">What Iustin Epanu has built, from Resto to hackathon prototypes and small open source tools. Each page lists his role, the result and links you can check.</p>
+<p class="lede">What Iustin Epanu has built or worked on, from Resto to hackathon projects and small open source tools. Each entry lists the result and links you can check, and his role where he was part of a team.</p>
 </header>
 <ul class="cards">
 {chr(10).join(cards)}
 </ul>
+{more_html}
 </div>"""
-    items = [{"@type": "ListItem", "position": i + 1, "url": abs_url(f"/projects/{pr['id']}/"), "name": pr["name"]}
+    items = [{"@type": "ListItem", "position": i + 1, "url": abs_url(project_href(pr["id"])), "name": pr["name"]}
              for i, pr in enumerate(f["projects"])]
     page = webpage_schema(f, "/projects/", title, desc, "CollectionPage")
     page["mainEntity"] = {"@type": "ItemList", "itemListElement": items}
     site.render("/projects/", title, desc, body, graph(page, breadcrumb_schema(trail)), section="/projects/")
 
     for pr in f["projects"]:
+        if pr["id"] not in PAGED_PROJECTS:
+            continue
         v = project_view(f, pr)
         path = f"/projects/{pr['id']}/"
         ptrail = trail + [(pr["name"], path)]
-        rows = [("Year", esc(v["year"]))]
-        if v.get("role"):
-            rows.append(("Role", esc(v["role"])))
-        if v.get("event"):
-            rows.append(("Event", esc(v["event"])))
-        if v.get("result"):
-            rows.append(("Result", esc(v["result"])))
-        if v.get("tech"):
-            rows.append(("Tech", esc(v["tech"])))
-        if v.get("url"):
-            rows.append(("Website", ext_link(v["url"])))
-        dl = "".join(f"<dt>{k}</dt><dd>{val}</dd>" for k, val in rows)
+        dl = "".join(f"<dt>{k}</dt><dd>{val}</dd>" for k, val in project_facts_rows(v))
         figures = ""
         if v.get("figures"):
             figures = "<h2>In numbers</h2><ul>" + "".join(f"<li>{esc(x)}</li>" for x in v["figures"]) + "</ul>"
@@ -971,7 +1125,7 @@ def build_projects(site, articles):
                 f'<li><a href="/writing/{esc(a["slug"])}/">{esc(a["title"])}</a> <span class="meta">({human_date(a["date"])})</span></li>'
                 for a in related) + "</ul>"
         title = f"{pr['name']} ({pr['year']}), a project by Iustin Epanu"
-        desc = clip(f"{pr['name']}: {v['summary']}")
+        desc = blurb(v)
         body = f"""<div class="wrap">
 {crumbs_html(ptrail)}
 <header class="page-head">
@@ -986,19 +1140,13 @@ def build_projects(site, articles):
 {related_html}
 <p style="margin-top:2.5rem"><a href="/projects/">All projects</a> · <a href="/about/">About Iustin Epanu</a></p>
 </div>"""
-        work = {
-            "@type": "CreativeWork",
-            "@id": abs_url(path) + "#project",
-            "name": pr["name"],
-            "description": v["summary"],
-            "url": abs_url(path),
-            "dateCreated": pr["year"],
-            ("contributor" if pr["id"] in TEAM_PROJECTS else "creator"): {"@id": PERSON_ID},
-            "sameAs": v["proof"],
-        }
-        page = webpage_schema(f, path, title, desc)
-        page["mainEntity"] = {"@id": work["@id"]}
-        site.render(path, title, desc, body, graph(page, work, breadcrumb_schema(ptrail)), section="/projects/")
+        work = project_schema(f, pr, v, abs_url(path))
+        nodes = [webpage_schema(f, path, title, desc), work]
+        nodes[0]["mainEntity"] = {"@id": work["@id"]}
+        if pr["id"] == "resto":
+            nodes.append(resto_org_schema(f))
+        nodes.append(breadcrumb_schema(ptrail))
+        site.render(path, title, desc, body, graph(*nodes), section="/projects/")
 
 
 def build_writing(site, articles):
@@ -1008,11 +1156,11 @@ def build_writing(site, articles):
     desc = "Articles and notes by Iustin Epanu about building Resto, AI projects and hackathons."
     if articles:
         items = "\n".join(
-            f'<li class="entry"><h3><a href="/writing/{esc(a["slug"])}/">{esc(a["title"])}</a></h3>'
+            f'<li class="entry"><h2><a href="/writing/{esc(a["slug"])}/">{esc(a["title"])}</a></h2>'
             f'<p class="meta"><time datetime="{a["date"]}">{human_date(a["date"])}</time></p>'
             f'<p>{esc(a["description"])}</p></li>'
             for a in articles)
-        listing = f'<ul class="plain">\n{items}\n</ul>'
+        listing = f'<ul class="plain listing">\n{items}\n</ul>'
     else:
         listing = '<p class="muted">No articles yet. In the meantime, see the <a href="/projects/">projects</a>.</p>'
     body = f"""<div class="wrap">
@@ -1044,7 +1192,10 @@ def build_writing(site, articles):
         if pid:
             pr = projects[pid]
             project_html = f'<p class="meta">Related project: <a href="/projects/{esc(pid)}/">{esc(pr["name"])}</a></p>'
-        title = f"{a['title']} | Iustin Epanu"
+        # Search results cut titles at about 60 characters: use the optional
+        # shortTitle, and add the name suffix only when it still fits.
+        base = a.get("shortTitle") or a["title"]
+        title = f"{base} | Iustin Epanu" if len(base) + len(" | Iustin Epanu") <= 60 else base
         body = f"""<div class="wrap">
 {crumbs_html(atrail)}
 <article>
@@ -1069,13 +1220,19 @@ def build_writing(site, articles):
             "inLanguage": "en",
             "url": abs_url(path),
             "mainEntityOfPage": abs_url(path),
-            "image": abs_url(OG_FILE),
+            "image": [abs_url(OG_FILE), abs_url(AVATAR_FILE)],
             "author": person_ref(f),
             "publisher": {"@id": PERSON_ID},
             "isPartOf": {"@id": WEBSITE_ID},
         }
         if pid:
-            post["about"] = {"@id": abs_url(f"/projects/{pid}/") + "#project"}
+            # Inline the project node: this page's graph is read on its own.
+            post["about"] = {
+                "@type": "CreativeWork",
+                "@id": abs_url(f"/projects/{pid}/") + "#project",
+                "name": projects[pid]["name"],
+                "url": abs_url(f"/projects/{pid}/"),
+            }
         og_extra = (f'<meta property="article:published_time" content="{a["date"]}">\n'
                     f'<meta property="article:modified_time" content="{modified}">\n'
                     f'<meta property="article:author" content="{esc(abs_url("/about/"))}">\n')
@@ -1092,7 +1249,7 @@ def build_cv(site):
     cert = f["certifications"][0]
     trail = [("Iustin Epanu", "/"), ("CV", "/cv/")]
     title = "Iustin Epanu, CV"
-    desc = "CV of Iustin Epanu (George-Iustin Epanu): AI student at Babeș-Bolyai University, co-founder of Resto, former data scientist at Imperium Team SRL."
+    desc = "CV of Iustin Epanu: AI student at Babeș-Bolyai University, co-founder of Resto, former data scientist at Imperium Team SRL."
     linkedin = f["sameAs"][0]
     github = next(u for u in f["sameAs"] if "github.com" in u)
     proj_entries = []
@@ -1133,7 +1290,7 @@ def build_cv(site):
 <div class="entry">
 <div class="row"><h3>{esc(resto["role"])}, {esc(resto["org"])}</h3><span class="meta">{esc(resto["start"])} to present</span></div>
 <p>{esc(resto["summary"])}</p>
-<ul>{"".join(f"<li>{esc(x)}</li>" for x in resto["publicFigures"])}<li>Stack: {esc(resto["tech"])}</li></ul>
+<ul>{"".join(f"<li>{esc(FIGURE_WORDING.get(x, x))}</li>" for x in resto["publicFigures"])}<li>Stack: {esc(without_stale(resto["tech"]))}</li></ul>
 </div>
 <div class="entry">
 <div class="row"><h3>{esc(imp["role"])}, {esc(imp["org"])}</h3><span class="meta">{month(imp["start"])} to {month(imp["end"])}</span></div>
@@ -1161,16 +1318,19 @@ def build_faq(site):
     p = f["person"]
     edu = f["education"][0]
     resto = get(f, "work", "resto")
+    cert = f["certifications"][0]
     trail = [("Iustin Epanu", "/"), ("FAQ", "/faq/")]
     title = "Iustin Epanu, frequently asked questions"
     desc = "Answers about Iustin Epanu: his legal name George-Iustin Epanu, Resto, where he studies, what he works on and how to contact him."
     linkedin = f["sameAs"][0]
     qa = [
+        ("Who is Iustin Epanu?",
+         f"<p>{esc(p['oneLiner'])}</p>"),
         ("Is George Epanu the same person as Iustin Epanu?",
-         f"<p>Yes, when the name refers to him. George-Iustin Epanu is his full legal name, and he goes by Iustin, so "
-         f"Iustin Epanu and George-Iustin Epanu are the same person. He is not any of the other people named "
-         f"George Epanu or Epanu who appear in search results. The profiles that belong to him are listed on the "
-         f'<a href="/about/#profiles">About page</a>.</p>'),
+         f"<p>Yes, if you mean the George Epanu who studies Artificial Intelligence at Babeș-Bolyai University in "
+         f"Cluj-Napoca and co-founded Resto. His full legal name is {esc(p['legalName'])} and he goes by Iustin, so "
+         f"George Epanu, George-Iustin Epanu and Iustin Epanu are all forms of his name. His official profiles are "
+         f'listed on the <a href="/about/#profiles">About page</a>.</p>'),
         ("What is Resto?",
          f"<p>{esc(resto['summary'])} Iustin co-founded it in {esc(resto['start'])} in Cluj-Napoca. "
          f"It has more than 30 restaurants live on the platform and around 1,600 restaurants mapped across Romania. "
@@ -1182,17 +1342,18 @@ def build_faq(site):
          f"He is part of one of the first cohorts of UBB's new Artificial Intelligence programme.</p>"),
         ("What does Iustin Epanu work on?",
          '<p>Mainly <a href="/projects/resto/">Resto</a>, including the tooling around it such as '
-         '<a href="/projects/resto-outreach/">resto-outreach</a>. He has also built AI prototypes at hackathons, '
-         'such as <a href="/projects/cadpilot/">CADPilot</a> and an <a href="/projects/cnc-assistant/">AI assistant for CNC factories</a>, '
-         'and the website <a href="/projects/imperium-site/">imperiumteam.ro</a>. The full list is on the '
+         f'<a href="{link("/projects/resto-outreach/")}">resto-outreach</a>. He has also pitched and organised hackathon teams, '
+         f'doing the data research for <a href="{link("/projects/cadpilot/")}">CADPilot</a> and an '
+         f'<a href="{link("/projects/cnc-assistant/")}">AI assistant for CNC factories</a>, and he built the website '
+         f'<a href="{link("/projects/imperium-site/")}">imperiumteam.ro</a>. The full list is on the '
          '<a href="/projects/">projects page</a>.</p>'),
         ("What did he do before Resto?",
          '<p>From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company, '
          'applying machine learning to historical transport data and automating CMR, invoice and delivery-note workflows. '
          'In his own account, the models cut operating costs by about 20 percent on high-frequency repeat routes.</p>'),
         ("What languages does he speak?",
-         f"<p>{esc(' and '.join(p['languages']))}. His English is certified by the Cambridge B2 First (FCE) exam, "
-         "passed with Grade A and an overall score of 185, which is certified at CEFR level C1.</p>"),
+         f"<p>{esc(' and '.join(p['languages']))}. In {esc(cert['year'])} he passed Cambridge B2 First (FCE) with "
+         "Grade A and an overall score of 185, which Cambridge certifies at CEFR level C1.</p>"),
         ("What is Iustin Ships?",
          '<p>Iustin Ships is the name of his build-in-public channels, where he documents building start-ups, on '
          '<a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>'),
@@ -1235,7 +1396,8 @@ def build_404(site):
 </ul>
 </div>"""
     schema = graph({"@type": "WebPage", "name": title, "isPartOf": {"@id": WEBSITE_ID}})
-    site.render("/404.html", title, desc, body, schema, noindex=True, out_file="404.html", in_sitemap=False)
+    site.render("/404.html", title, desc, body, schema, noindex=True, out_file="404.html", in_sitemap=False,
+                canonical=False)
 
 
 # --------------------------------------------------------------------------
@@ -1277,10 +1439,10 @@ def build_llms(site, articles):
         "",
         f"- [Home]({BASE_URL}): summary and a dated list of accomplishments with proof links",
         f"- [About]({abs_url('/about/')}): full profile with education, work, projects, skills and official profiles",
-        f"- [Projects]({abs_url('/projects/')}): every project with role, result and proof links",
+        f"- [Projects]({abs_url('/projects/')}): every project with result and proof links",
     ]
     for pr in f["projects"]:
-        lines.append(f"  - [{pr['name']}]({abs_url('/projects/' + pr['id'] + '/')}): {clip(project_view(f, pr)['summary'], 140)}")
+        lines.append(f"  - [{pr['name']}]({abs_url(project_href(pr['id']))}): {blurb(project_view(f, pr))}")
     lines += [
         f"- [CV]({abs_url('/cv/')}): printable CV",
         f"- [FAQ]({abs_url('/faq/')}): common questions, including about his name",
@@ -1344,6 +1506,9 @@ def build():
     write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)
 
     articles = load_articles()
+    PAGED_PROJECTS.clear()
+    PAGED_PROJECTS.add("resto")
+    PAGED_PROJECTS.update(a["projectId"] for a in articles if a.get("projectId"))
     site = Site(facts)
     build_home(site)
     build_about(site, articles)

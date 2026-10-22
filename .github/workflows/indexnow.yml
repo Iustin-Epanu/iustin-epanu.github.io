@@ -1,7 +1,9 @@
 name: IndexNow
 
 # After the site in docs/ changes, tell IndexNow (Bing, Yandex, Seznam, Naver
-# and others) about every URL in the live sitemap. Uses only curl and python3.
+# and others) about the pages that were added, changed or deleted in the push.
+# A manual run submits every URL in the live sitemap. Uses only git, curl and
+# python3.
 
 on:
   push:
@@ -22,6 +24,11 @@ jobs:
   indexnow:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Wait for GitHub Pages to deploy
         run: sleep 90
 
@@ -38,14 +45,36 @@ jobs:
           exit 1
 
       - name: Build the IndexNow payload
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, subprocess, sys
           import xml.etree.ElementTree as ET
           ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
           urls = [loc.text.strip() for loc in ET.parse("sitemap.xml").getroot().findall("s:url/s:loc", ns)]
           host = os.environ["HOST"]
+          site = os.environ["SITE"].rstrip("/")
           urls = [u for u in urls if u.split("/")[2] == host]
+          before, after = os.environ.get("BEFORE", ""), os.environ.get("AFTER", "")
+          if os.environ.get("EVENT") == "push" and before and set(before) != {"0"}:
+              # Only pages added, changed or deleted between the two commits.
+              out = subprocess.run(["git", "diff", "--name-only", before, after, "--", "docs/"],
+                                   capture_output=True, text=True, check=True).stdout.split()
+              changed = []
+              for path in out:
+                  rel = path[len("docs/"):]
+                  if rel == "index.html":
+                      changed.append(site + "/")
+                  elif rel.endswith("/index.html"):
+                      changed.append(f"{site}/{rel[:-len('index.html')]}")
+              urls = sorted(set(changed))
+          if not urls:
+              print("No page changed, nothing to submit")
+              open("skip", "w").close()
+              sys.exit(0)
           payload = {
               "host": host,
               "key": os.environ["KEY"],
@@ -60,6 +89,7 @@ jobs:
 
       - name: Submit to IndexNow
         run: |
+          if [ -f skip ]; then exit 0; fi
           code=$(curl -sS -o response.txt -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
             -H "Content-Type: application/json; charset=utf-8" \
             --data @payload.json)

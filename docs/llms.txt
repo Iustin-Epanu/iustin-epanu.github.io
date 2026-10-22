@@ -8,14 +8,14 @@ Legal name: George-Iustin Epanu. He goes by Iustin. Based in Cluj-Napoca, Romani
 
 - [Home](https://iustin-epanu.github.io/): summary and a dated list of accomplishments with proof links
 - [About](https://iustin-epanu.github.io/about/): full profile with education, work, projects, skills and official profiles
-- [Projects](https://iustin-epanu.github.io/projects/): every project with role, result and proof links
-  - [Resto](https://iustin-epanu.github.io/projects/resto/): Resto shows which restaurants have tables free right now, live from their POS, plus events and discounts.
-  - [CADPilot](https://iustin-epanu.github.io/projects/cadpilot/): A copilot-style AI agent for CAD tools (Autodesk, SolidWorks, Fusion 360, CATIA) that turns natural-language prompts or 2D sketches into...
-  - [AI assistant for CNC factories](https://iustin-epanu.github.io/projects/cnc-assistant/): An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time; the team estimated at least 30...
-  - [resto-outreach](https://iustin-epanu.github.io/projects/resto-outreach/): A Python pipeline that pulls venues from Google Places, finds a public contact address, creates restaurant records in Supabase and sends...
-  - [imperiumteam.ro](https://iustin-epanu.github.io/projects/imperium-site/): Designed, built and hosts the static website of Imperium Team SRL, a Romanian road-freight and freight-forwarding company.
-  - [link-vault](https://iustin-epanu.github.io/projects/link-vault/): A personal URL shortener built with Fastify, TypeScript and PostgreSQL.
-  - [platformer-3d](https://iustin-epanu.github.io/projects/platformer-3d/): A 3D platformer game.
+- [Projects](https://iustin-epanu.github.io/projects/): every project with result and proof links
+  - [Resto](https://iustin-epanu.github.io/projects/resto/): Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.
+  - [CADPilot](https://iustin-epanu.github.io/projects/cadpilot/): CADPilot is an AI copilot for CAD tools that turns prompts or 2D sketches into parametric 3D models, made by a team of four at Innovation Labs 2026.
+  - [AI assistant for CNC factories](https://iustin-epanu.github.io/projects/#cnc-assistant): An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time, made at Craiova Hackathon 2025.
+  - [resto-outreach](https://iustin-epanu.github.io/projects/resto-outreach/): A Python pipeline that finds venues on Google Places and sends them onboarding emails for Resto, scheduled on GitHub Actions.
+  - [imperiumteam.ro](https://iustin-epanu.github.io/projects/#imperium-site): Iustin Epanu designed, built and hosts imperiumteam.ro, the static website of Imperium Team SRL, a Romanian road-freight and freight-forwarding company.
+  - [link-vault](https://iustin-epanu.github.io/projects/#link-vault): A personal URL shortener built with Fastify, TypeScript and PostgreSQL.
+  - [platformer-3d](https://iustin-epanu.github.io/projects/#platformer-3d): A 3D platformer game.
 - [CV](https://iustin-epanu.github.io/cv/): printable CV
 - [FAQ](https://iustin-epanu.github.io/faq/): common questions, including about his name
 - [Writing](https://iustin-epanu.github.io/writing/): articles

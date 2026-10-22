@@ -187,6 +187,7 @@ td:last-child, th:last-child { padding-right: 0; }
 
 .entry { margin-bottom: 1.75rem; }
 .entry h3 { margin-top: 0; }
+.listing .entry h2 { font-size: 1.1rem; margin: 0 0 0.35rem; letter-spacing: -0.01em; }
 .entry .meta { margin-bottom: 0.4rem; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; list-style: none; padding: 0; }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CADPilot: what it takes for an AI copilot to write CAD | Iustin Epanu</title>
+<title>CADPilot: what it takes for an AI copilot to write CAD</title>
 <meta name="description" content="How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.">
 <link rel="canonical" href="https://iustin-epanu.github.io/writing/cadpilot-ai-copilot-for-cad/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -15,7 +15,7 @@
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Iustin Epanu">
-<meta property="og:title" content="CADPilot: what it takes for an AI copilot to write CAD | Iustin Epanu">
+<meta property="og:title" content="CADPilot: what it takes for an AI copilot to write CAD">
 <meta property="og:description" content="How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.">
 <meta property="og:url" content="https://iustin-epanu.github.io/writing/cadpilot-ai-copilot-for-cad/">
 <meta property="og:image" content="https://iustin-epanu.github.io/og-image.jpg">
@@ -23,14 +23,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Iustin Epanu">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ro_RO">
 <meta property="article:published_time" content="2026-10-22">
 <meta property="article:modified_time" content="2026-10-22">
 <meta property="article:author" content="https://iustin-epanu.github.io/about/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@iustinships">
 <meta name="twitter:creator" content="@iustinships">
-<meta name="twitter:title" content="CADPilot: what it takes for an AI copilot to write CAD | Iustin Epanu">
+<meta name="twitter:title" content="CADPilot: what it takes for an AI copilot to write CAD">
 <meta name="twitter:description" content="How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.">
 <meta name="twitter:image" content="https://iustin-epanu.github.io/og-image.jpg">
 <meta name="twitter:image:alt" content="Iustin Epanu">
@@ -48,7 +47,10 @@
       "inLanguage": "en",
       "url": "https://iustin-epanu.github.io/writing/cadpilot-ai-copilot-for-cad/",
       "mainEntityOfPage": "https://iustin-epanu.github.io/writing/cadpilot-ai-copilot-for-cad/",
-      "image": "https://iustin-epanu.github.io/og-image.jpg",
+      "image": [
+        "https://iustin-epanu.github.io/og-image.jpg",
+        "https://iustin-epanu.github.io/iustin-epanu.jpg"
+      ],
       "author": {
         "@type": "Person",
         "@id": "https://iustin-epanu.github.io/#person",
@@ -62,7 +64,10 @@
         "@id": "https://iustin-epanu.github.io/#website"
       },
       "about": {
-        "@id": "https://iustin-epanu.github.io/projects/cadpilot/#project"
+        "@type": "CreativeWork",
+        "@id": "https://iustin-epanu.github.io/projects/cadpilot/#project",
+        "name": "CADPilot",
+        "url": "https://iustin-epanu.github.io/projects/cadpilot/"
       }
     },
     {
@@ -118,10 +123,10 @@
 <p class="meta">Related project: <a href="/projects/cadpilot/">CADPilot</a></p>
 </header>
 <div class="prose">
-<p>In March 2026 I was in Bucharest for the Innovation Labs 2026 national hackathon, in a team of four. We built CADPilot, a copilot-style AI agent for CAD tools that turns a natural-language prompt, or a 2D sketch, into a parametric 3D model. My part was pitching, organising the team and doing the data research. We did not advance. I still think it is one of the most interesting technical problems I have worked near, and this post is about why it is harder than it looks.</p>
+<p>In March 2026 I was in Bucharest for the Innovation Labs 2026 national hackathon, in a team of four. We built CADPilot, a copilot-style AI agent for CAD tools that turns a natural-language prompt, or a 2D sketch, into a parametric 3D model. My part was pitching, organising the team and doing the data research. We did not advance. This post is about why the problem is harder than it looks.</p>
 
-<h2>The problem we pitched</h2>
-<p>Parametric CAD is powerful and slow. A simple bracket is a chain of small, precise steps: sketch a profile, constrain it, extrude it, cut holes, fillet edges, pattern features. Much of that is repetitive, and the tools are hard for beginners to pick up. Our pitch named the big platforms engineers actually use (Autodesk, SolidWorks, Fusion 360, CATIA). The working prototype targets Autodesk Fusion 360, because its Python API lets an add-in drive the modeller directly from inside the user's own design.</p>
+<h2>The problem</h2>
+<p>Parametric CAD is powerful and slow. A simple bracket is a chain of small, precise steps: sketch a profile, constrain it, extrude it, cut holes, fillet edges, pattern features. Much of that is repetitive, and the tools are hard for beginners to pick up. CADPilot is aimed at the big platforms engineers actually use (Autodesk, SolidWorks, Fusion 360, CATIA). The working prototype targets Autodesk Fusion 360, because its Python API lets an add-in drive the modeller directly from inside the user's own design.</p>
 
 <h2>Why not just generate a mesh</h2>
 <p>Most text-to-3D systems output a mesh. That is fine for a game asset and useless for an engineer, who needs a feature tree they can edit: change the hole diameter, and the model rebuilds. So CADPilot does not generate geometry. It generates <em>code</em> against the Fusion 360 API, and that code creates real Extrude, Fillet and Pattern features in the timeline. The model is the program, which means the output stays parametric by construction.</p>
@@ -178,11 +183,10 @@ body = face_finder.body_by_handle(rootComp, target_body_handle)</code></pre>
 <p>My main job besides the pitch was the data research. Of the users we surveyed, 44 percent said they would pay a monthly subscription, and 80 percent said they would want to try it. That is encouraging, but a survey answer is not a purchase, and we treated it as a reason to keep building, not as proof of a market.</p>
 
 <h2>What I took away</h2>
-<p>We did not advance at Innovation Labs 2026, and there was no ranking for us to report. Looking back, three things stay with me.</p>
+<p>We did not advance at Innovation Labs 2026, and there was no ranking for us to report. Looking back, two things stay with me.</p>
 <ul>
-<li><strong>Context beats cleverness.</strong> In the pitch we talked about fine-tuning models on CAD workflows. The code that exists makes a general model precise by feeding it exact, typed, measurable context and letting it look before it acts.</li>
+<li><strong>Context beats cleverness.</strong> The code that exists makes a general model precise by feeding it exact, typed, measurable context and letting it look before it acts.</li>
 <li><strong>Validation is a product feature.</strong> Most of the engineering effort goes into stopping plausible-looking wrong code, not into generating code.</li>
-<li><strong>Scope the story to the demo.</strong> We pitched four CAD platforms while the prototype ran on one. Next time I would pitch exactly what the demo proves.</li>
 </ul>
 
 <h2>About the author</h2>

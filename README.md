@@ -34,7 +34,7 @@ That drops private-only keys before writing `facts.json` here.
 | `static/style.css` | The single hand-written stylesheet |
 | `assets/` | Avatar and Open Graph image, copied into `docs/` on build |
 | `docs/` | Generated site. GitHub Pages serves this folder. Do not edit by hand |
-| `.github/workflows/indexnow.yml` | Pings IndexNow with every sitemap URL after a deploy |
+| `.github/workflows/indexnow.yml` | Pings IndexNow with the pages a deploy added, changed or deleted |
 
 ## Rebuild
 
@@ -74,8 +74,12 @@ HTML comment holding JSON, followed by the article body as an HTML fragment:
 ```
 
 `title`, `description`, `date` (YYYY-MM-DD) and `slug` are required.
-`projectId` is optional and must match a project `id` in `facts.json`; the
-article is then linked from that project page. An optional `dateModified`
+`projectId` is optional and must match a project `id` in `facts.json`; that
+project then gets its own page at `/projects/<id>/`, which links to the
+article. Projects without an article (other than Resto) are listed in full on
+`/projects/` under an anchor instead, so there are no near-empty pages. An
+optional `shortTitle` is used for the `<title>` tag when the full title is
+too long for search results. An optional `dateModified`
 is used for the sitemap and the BlogPosting markup. The article appears at
 `/writing/<slug>/`.
 

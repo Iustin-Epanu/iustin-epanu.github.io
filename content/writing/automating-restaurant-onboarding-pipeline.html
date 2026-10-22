@@ -1,4 +1,4 @@
-<!-- {"title": "How I automated restaurant onboarding for Resto with Places, Supabase and Brevo", "description": "How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.", "date": "2026-10-22", "slug": "automating-restaurant-onboarding-pipeline", "projectId": "resto-outreach"} -->
+<!-- {"title": "How I automated restaurant onboarding for Resto with Places, Supabase and Brevo", "shortTitle": "Automating restaurant onboarding for Resto", "description": "How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.", "date": "2026-10-22", "slug": "automating-restaurant-onboarding-pipeline", "projectId": "resto-outreach"} -->
 <p>Resto shows which restaurants have tables free right now, live from their POS. That only works if the restaurants are on the platform in the first place, and adding them by hand does not scale. So I wrote <code>resto-outreach</code>, a Python pipeline that pulls venues from Google Places, finds a public contact address on the venue's own website, creates a restaurant record in Supabase and sends an onboarding email through Brevo. GitHub Actions runs it on a schedule.</p>
 
 <p>This post covers the engineering and the decisions that mattered most: idempotency, taxonomy mapping, keeping the wrong venues out, and the follow-up email.</p>
@@ -86,7 +86,7 @@ if target_km &gt; MAX_KM_OVERRIDES.get(city_slug, DEFAULT_MAX_KM):
 
 <h2>Opt-out handling, accurately</h2>
 
-<p>Both emails include a <code>List-Unsubscribe</code> header and a visible opt-out link in the footer, along with the sender name and city and a line explaining that the venue was contacted because it is listed publicly on Google Maps. The unsubscribe target is a configurable URL, with a <code>mailto:</code> address as the fallback. What the code does not do is read opt-outs back: there is no suppression table in this repository, so acting on an unsubscribe happens outside the pipeline. The outreach email also only goes to an address once, and the follow-up only reaches venues that chose to activate their page.</p>
+<p>Both emails include a <code>List-Unsubscribe</code> header and a visible opt-out link in the footer, along with the sender name and city. The first email explains that the venue was contacted because it is listed publicly on Google Maps; the follow-up explains it is sent because the venue has an active page on Resto. The unsubscribe target is a configurable URL, with a <code>mailto:</code> address as the fallback. The outreach email also only goes to an address once, and the follow-up only reaches venues that chose to activate their page.</p>
 
 <h2>Scheduling on GitHub Actions</h2>
 

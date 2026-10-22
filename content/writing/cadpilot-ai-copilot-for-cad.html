@@ -1,8 +1,8 @@
 <!-- {"title": "CADPilot: what it takes for an AI copilot to write CAD", "description": "How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.", "date": "2026-10-22", "slug": "cadpilot-ai-copilot-for-cad", "projectId": "cadpilot"} -->
-<p>In March 2026 I was in Bucharest for the Innovation Labs 2026 national hackathon, in a team of four. We built CADPilot, a copilot-style AI agent for CAD tools that turns a natural-language prompt, or a 2D sketch, into a parametric 3D model. My part was pitching, organising the team and doing the data research. We did not advance. I still think it is one of the most interesting technical problems I have worked near, and this post is about why it is harder than it looks.</p>
+<p>In March 2026 I was in Bucharest for the Innovation Labs 2026 national hackathon, in a team of four. We built CADPilot, a copilot-style AI agent for CAD tools that turns a natural-language prompt, or a 2D sketch, into a parametric 3D model. My part was pitching, organising the team and doing the data research. We did not advance. This post is about why the problem is harder than it looks.</p>
 
-<h2>The problem we pitched</h2>
-<p>Parametric CAD is powerful and slow. A simple bracket is a chain of small, precise steps: sketch a profile, constrain it, extrude it, cut holes, fillet edges, pattern features. Much of that is repetitive, and the tools are hard for beginners to pick up. Our pitch named the big platforms engineers actually use (Autodesk, SolidWorks, Fusion 360, CATIA). The working prototype targets Autodesk Fusion 360, because its Python API lets an add-in drive the modeller directly from inside the user's own design.</p>
+<h2>The problem</h2>
+<p>Parametric CAD is powerful and slow. A simple bracket is a chain of small, precise steps: sketch a profile, constrain it, extrude it, cut holes, fillet edges, pattern features. Much of that is repetitive, and the tools are hard for beginners to pick up. CADPilot is aimed at the big platforms engineers actually use (Autodesk, SolidWorks, Fusion 360, CATIA). The working prototype targets Autodesk Fusion 360, because its Python API lets an add-in drive the modeller directly from inside the user's own design.</p>
 
 <h2>Why not just generate a mesh</h2>
 <p>Most text-to-3D systems output a mesh. That is fine for a game asset and useless for an engineer, who needs a feature tree they can edit: change the hole diameter, and the model rebuilds. So CADPilot does not generate geometry. It generates <em>code</em> against the Fusion 360 API, and that code creates real Extrude, Fillet and Pattern features in the timeline. The model is the program, which means the output stays parametric by construction.</p>
@@ -59,11 +59,10 @@ body = face_finder.body_by_handle(rootComp, target_body_handle)</code></pre>
 <p>My main job besides the pitch was the data research. Of the users we surveyed, 44 percent said they would pay a monthly subscription, and 80 percent said they would want to try it. That is encouraging, but a survey answer is not a purchase, and we treated it as a reason to keep building, not as proof of a market.</p>
 
 <h2>What I took away</h2>
-<p>We did not advance at Innovation Labs 2026, and there was no ranking for us to report. Looking back, three things stay with me.</p>
+<p>We did not advance at Innovation Labs 2026, and there was no ranking for us to report. Looking back, two things stay with me.</p>
 <ul>
-<li><strong>Context beats cleverness.</strong> In the pitch we talked about fine-tuning models on CAD workflows. The code that exists makes a general model precise by feeding it exact, typed, measurable context and letting it look before it acts.</li>
+<li><strong>Context beats cleverness.</strong> The code that exists makes a general model precise by feeding it exact, typed, measurable context and letting it look before it acts.</li>
 <li><strong>Validation is a product feature.</strong> Most of the engineering effort goes into stopping plausible-looking wrong code, not into generating code.</li>
-<li><strong>Scope the story to the demo.</strong> We pitched four CAD platforms while the prototype ran on one. Next time I would pitch exactly what the demo proves.</li>
 </ul>
 
 <h2>About the author</h2>

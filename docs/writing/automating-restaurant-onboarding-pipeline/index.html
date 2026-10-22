@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu</title>
+<title>Automating restaurant onboarding for Resto | Iustin Epanu</title>
 <meta name="description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
 <link rel="canonical" href="https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -15,7 +15,7 @@
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Iustin Epanu">
-<meta property="og:title" content="How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu">
+<meta property="og:title" content="Automating restaurant onboarding for Resto | Iustin Epanu">
 <meta property="og:description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
 <meta property="og:url" content="https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/">
 <meta property="og:image" content="https://iustin-epanu.github.io/og-image.jpg">
@@ -23,14 +23,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Iustin Epanu">
 <meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="ro_RO">
 <meta property="article:published_time" content="2026-10-22">
 <meta property="article:modified_time" content="2026-10-22">
 <meta property="article:author" content="https://iustin-epanu.github.io/about/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@iustinships">
 <meta name="twitter:creator" content="@iustinships">
-<meta name="twitter:title" content="How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu">
+<meta name="twitter:title" content="Automating restaurant onboarding for Resto | Iustin Epanu">
 <meta name="twitter:description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
 <meta name="twitter:image" content="https://iustin-epanu.github.io/og-image.jpg">
 <meta name="twitter:image:alt" content="Iustin Epanu">
@@ -48,7 +47,10 @@
       "inLanguage": "en",
       "url": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/",
       "mainEntityOfPage": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/",
-      "image": "https://iustin-epanu.github.io/og-image.jpg",
+      "image": [
+        "https://iustin-epanu.github.io/og-image.jpg",
+        "https://iustin-epanu.github.io/iustin-epanu.jpg"
+      ],
       "author": {
         "@type": "Person",
         "@id": "https://iustin-epanu.github.io/#person",
@@ -62,7 +64,10 @@
         "@id": "https://iustin-epanu.github.io/#website"
       },
       "about": {
-        "@id": "https://iustin-epanu.github.io/projects/resto-outreach/#project"
+        "@type": "CreativeWork",
+        "@id": "https://iustin-epanu.github.io/projects/resto-outreach/#project",
+        "name": "resto-outreach",
+        "url": "https://iustin-epanu.github.io/projects/resto-outreach/"
       }
     },
     {
@@ -205,7 +210,7 @@ if target_km &gt; MAX_KM_OVERRIDES.get(city_slug, DEFAULT_MAX_KM):
 
 <h2>Opt-out handling, accurately</h2>
 
-<p>Both emails include a <code>List-Unsubscribe</code> header and a visible opt-out link in the footer, along with the sender name and city and a line explaining that the venue was contacted because it is listed publicly on Google Maps. The unsubscribe target is a configurable URL, with a <code>mailto:</code> address as the fallback. What the code does not do is read opt-outs back: there is no suppression table in this repository, so acting on an unsubscribe happens outside the pipeline. The outreach email also only goes to an address once, and the follow-up only reaches venues that chose to activate their page.</p>
+<p>Both emails include a <code>List-Unsubscribe</code> header and a visible opt-out link in the footer, along with the sender name and city. The first email explains that the venue was contacted because it is listed publicly on Google Maps; the follow-up explains it is sent because the venue has an active page on Resto. The unsubscribe target is a configurable URL, with a <code>mailto:</code> address as the fallback. The outreach email also only goes to an address once, and the follow-up only reaches venues that chose to activate their page.</p>
 
 <h2>Scheduling on GitHub Actions</h2>
 

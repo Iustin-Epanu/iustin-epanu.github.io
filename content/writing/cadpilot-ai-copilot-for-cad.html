@@ -1,0 +1,70 @@
+<!-- {"title": "CADPilot: what it takes for an AI copilot to write CAD", "description": "How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.", "date": "2026-10-22", "slug": "cadpilot-ai-copilot-for-cad", "projectId": "cadpilot"} -->
+<p>In March 2026 I was in Bucharest for the Innovation Labs 2026 national hackathon, in a team of four students. We built CADPilot, a copilot-style AI agent for CAD tools that turns a natural-language prompt, or a 2D sketch, into a parametric 3D model. My part was pitching, organising the team and doing the data research. We did not advance. I still think it is one of the most interesting technical problems I have worked near, and this post is about why it is harder than it looks.</p>
+
+<h2>The problem we pitched</h2>
+<p>Parametric CAD is powerful and slow. A simple bracket is a chain of small, precise steps: sketch a profile, constrain it, extrude it, cut holes, fillet edges, pattern features. Much of that is repetitive, and the tools are hard for beginners to pick up. Our pitch named the big platforms engineers actually use (Autodesk, SolidWorks, Fusion 360, CATIA). The working prototype targets Autodesk Fusion 360, because its Python API lets an add-in drive the modeller directly from inside the user's own design.</p>
+
+<h2>Why not just generate a mesh</h2>
+<p>Most text-to-3D systems output a mesh. That is fine for a game asset and useless for an engineer, who needs a feature tree they can edit: change the hole diameter, and the model rebuilds. So CADPilot does not generate geometry. It generates <em>code</em> against the Fusion 360 API, and that code creates real Extrude, Fillet and Pattern features in the timeline. The model is the program, which means the output stays parametric by construction.</p>
+<p>A request looks like this: <em>"add a 5 mm counterbored hole through the top face and fillet the four vertical edges"</em>. The agent reads the live model, plans the operations, writes Python, checks it, and runs it inside the open document.</p>
+
+<h2>Two halves over a WebSocket</h2>
+<p>The architecture in the <a href="https://github.com/Iustin-Epanu/CADPilot">public repository</a> is split in two:</p>
+<ul>
+<li><strong>A Fusion 360 add-in</strong> (Python). It extracts the B-Rep (boundary representation) of the design, captures the user's selection and viewport screenshots, shows a chat palette inside Fusion, and executes Python that the backend sends back. It talks to the server from a background-thread WebSocket client so the CAD UI does not freeze.</li>
+<li><strong>A backend</strong> (FastAPI plus LangGraph). A WebSocket router keeps per-session state and fronts a multi-node agent graph that calls Claude through <code>langchain-anthropic</code>.</li>
+</ul>
+<p>The graph is the interesting part. Simplified, it looks like this:</p>
+<pre><code>probing -> target_resolver -> (clarify) -> planner -> coder -> critic
+critic  -> error_recovery -> coder        (on an execution error)
+critic  -> vision_critic  -> end          (when a screenshot exists)
+vision_critic -> error_recovery -> coder  (when the result looks wrong)</code></pre>
+<p>Each node has one job. <code>probing</code> measures the model. <code>target_resolver</code> decides which body or face the user means. <code>planner</code> writes a step-by-step plan, which the user can review first in Planning Mode. <code>coder</code> turns the plan into Fusion API code, <code>critic</code> reviews it and either approves or returns corrected code, and the two recovery paths handle failures.</p>
+
+<h2>Giving a language model eyes</h2>
+<p>A B-Rep dump plus a screenshot is not enough for reliable CAD. A model looking at a perspective render cannot tell whether a hole is 4 mm or 5 mm, or which of two similar faces is "the top". The repository describes a five-tier system for spatial awareness:</p>
+<ol>
+<li><strong>Timeline DNA.</strong> The parametric feature history (extrudes, patterns, fillets and their exact values) goes into the prompt, so the model knows how the part was built, not only what it looks like.</li>
+<li><strong>SVG cross-sections.</strong> The add-in slices a body on the XY, XZ or YZ plane at an offset and returns the profile as exact SVG path text in millimetres. Text has no perspective ambiguity.</li>
+<li><strong>Strict geometric typing.</strong> Faces are reported as analytical surfaces, for example a cylinder with its radius, origin and axis, with all units normalised to millimetres.</li>
+<li><strong>Probing tools.</strong> Read-only measurements the agent can call before it acts: <code>bounding_box</code>, <code>min_distance</code>, <code>connected_faces</code>, <code>edge_chain</code>, <code>body_volume</code> and others.</li>
+<li><strong>Orthographic blueprints.</strong> The viewport is forced into distortion-free top, front and right wireframe views for the vision steps.</li>
+</ol>
+<p>The probing tier is a small ReAct loop: the model gets the probes as tools and can use them for at most five rounds before it must write a measurements summary. Each probe is a round trip. The backend sends a <code>probe_request</code> over the socket, parks an <code>asyncio.Future</code> keyed by probe ID, and waits with a per-tool timeout (30 seconds for most probes, 45 for one that creates and deletes a temporary sketch on the Fusion main thread). If a result arrives after its timeout, it is logged and dropped instead of corrupting the next step.</p>
+
+<h2>"Which body did you mean?"</h2>
+<p>The most common failure in AI-driven CAD is not a crash. It is the agent quietly creating new geometry when the user wanted to modify existing geometry. The repository's own status note says current work focuses on exactly this: making sure the agent modifies the body the user means.</p>
+<p>The <code>target_resolver</code> node attacks it in three ways. If the user has something selected in Fusion, the selection is treated as authoritative and locked in without spending an LLM call. Otherwise a small, bounded tool loop resolves the target and must answer in strict JSON. If that answer is flagged as ambiguous, the <code>clarify</code> node asks the user, with options and preview images, instead of guessing.</p>
+
+<h2>Catching mistakes before the solver does</h2>
+<p>Generated code goes through a dry-run validator before Fusion executes it. It parses the script with Python's <code>ast</code> module and checks a curated list of known mistakes. Some rules hard-fail because they are precise; heuristic rules only warn. Examples from the code:</p>
+<ul>
+<li><code>SETSYMMETRIC_PHANTOM_OVERLOAD</code>: the model calls an API overload that does not exist, a classic hallucination.</li>
+<li><code>BREP_BODIES_ITEM_0_AMBIGUOUS</code>: the resolver picked a specific body, but the script grabs the first body in the list anyway.</li>
+<li><code>PATTERN_COUNT_LT_1</code> and <code>PATTERN_NEGATIVE_DISTANCE</code>: geometric nonsense caught as literals, before it becomes a broken feature.</li>
+</ul>
+<p>The second rule is the one I find most telling, because it encodes the "which body" lesson directly:</p>
+<pre><code># blocked when the resolver has already chosen a target
+body = rootComp.bRepBodies.item(0)
+
+# what the validator asks for instead
+body = face_finder.body_by_handle(rootComp, target_body_handle)</code></pre>
+<p>A blocked script returns a structured <code>ValidatorError</code> to the recovery node, which is far easier for a model to act on than a raw Fusion stack trace. The retry budget is small (two retries), and the recovery prompt receives a log of previous attempts with an instruction that each round must be provably different from the last. Without that, models happily resubmit the same fix.</p>
+<p>After a successful run, the vision critic looks at a screenshot and either answers APPROVED or describes what is wrong, which feeds back into recovery. One small cost detail I liked: the system prompts and the geometry context are marked for prompt caching with a one-hour lifetime, because several nodes in a row send the same large B-Rep prefix.</p>
+
+<h2>What about sketches?</h2>
+<p>The palette lets you attach an image, and the add-in packages it as a base64 sketch for "vision translation". To be honest about the state of the code: in the public backend that path is not yet wired into the agent graph. The text-to-model path is the one that runs end to end.</p>
+
+<h2>What users told us</h2>
+<p>My main job besides the pitch was the data research. Of the users we surveyed, 44 percent said they would pay a monthly subscription, and 80 percent said they would want to try it. That is encouraging, but a survey answer is not a purchase, and we treated it as a reason to keep building, not as proof of a market.</p>
+
+<h2>What I took away</h2>
+<p>We did not advance at Innovation Labs 2026, and there was no ranking for us to report. Looking back, three things stay with me.</p>
+<ul>
+<li><strong>Context beats cleverness.</strong> In the pitch we talked about fine-tuning models on CAD workflows. The code that exists makes a general model precise by feeding it exact, typed, measurable context and letting it look before it acts.</li>
+<li><strong>Validation is a product feature.</strong> Most of the engineering effort goes into stopping plausible-looking wrong code, not into generating code.</li>
+<li><strong>Scope the story to the demo.</strong> We pitched four CAD platforms while the prototype ran on one. Next time I would pitch exactly what the demo proves.</li>
+</ul>
+
+<h2>About the author</h2>
+<p>I am Iustin Epanu, an AI student at Babeș-Bolyai University in Cluj-Napoca and co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS. You can read more <a href="/about/">about me here</a>.</p>

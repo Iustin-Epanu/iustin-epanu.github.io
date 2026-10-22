@@ -1,0 +1,39 @@
+# Iustin Epanu
+
+> Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University in Cluj-Napoca and the co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS.
+
+Legal name: George-Iustin Epanu. He goes by Iustin. Based in Cluj-Napoca, Romania.
+
+## Pages
+
+- [Home](https://iustin-epanu.github.io/): summary and a dated list of accomplishments with proof links
+- [About](https://iustin-epanu.github.io/about/): full profile with education, work, projects, skills and official profiles
+- [Projects](https://iustin-epanu.github.io/projects/): every project with role, result and proof links
+  - [Resto](https://iustin-epanu.github.io/projects/resto/): Resto shows which restaurants have tables free right now, live from their POS, plus events and discounts.
+  - [CADPilot](https://iustin-epanu.github.io/projects/cadpilot/): A copilot-style AI agent for CAD tools (Autodesk, SolidWorks, Fusion 360, CATIA) that turns natural-language prompts or 2D sketches into...
+  - [AI assistant for CNC factories](https://iustin-epanu.github.io/projects/cnc-assistant/): An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time; the team estimated at least 30...
+  - [resto-outreach](https://iustin-epanu.github.io/projects/resto-outreach/): A Python pipeline that pulls venues from Google Places, finds a public contact address, creates restaurant records in Supabase and sends...
+  - [imperiumteam.ro](https://iustin-epanu.github.io/projects/imperium-site/): Designed, built and hosts the static website of Imperium Team SRL, a Romanian road-freight and freight-forwarding company.
+  - [link-vault](https://iustin-epanu.github.io/projects/link-vault/): A personal URL shortener built with Fastify, TypeScript and PostgreSQL.
+  - [platformer-3d](https://iustin-epanu.github.io/projects/platformer-3d/): A 3D platformer game.
+- [CV](https://iustin-epanu.github.io/cv/): printable CV
+- [FAQ](https://iustin-epanu.github.io/faq/): common questions, including about his name
+- [Writing](https://iustin-epanu.github.io/writing/): articles
+  - [How Resto turns a restaurant's POS into live table availability](https://iustin-epanu.github.io/writing/resto-pos-live-availability/): The adapter pattern, webhook security and capacity engine behind Resto's live green, yellow and red restaurant availability.
+  - [CADPilot: what it takes for an AI copilot to write CAD](https://iustin-epanu.github.io/writing/cadpilot-ai-copilot-for-cad/): How CADPilot, our Innovation Labs 2026 hackathon project, turns prompts into parametric Fusion 360 models, and what I learned when we did not advance.
+  - [How I automated restaurant onboarding for Resto with Places, Supabase and Brevo](https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/): How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.
+- [Română](https://iustin-epanu.github.io/ro/): Romanian version of the home page
+
+## Official profiles
+
+- [LinkedIn](https://www.linkedin.com/in/iustinepanu)
+- [GitHub](https://github.com/Iustin-Epanu)
+- [YouTube](https://www.youtube.com/@iustinships)
+- [X](https://x.com/iustinships)
+- [Instagram](https://www.instagram.com/iusty64/)
+- [Facebook](https://www.facebook.com/profile.php?id=100009359335338)
+- [LaunchUp](https://www.launchup.club/founders/iustin)
+
+## Contact
+
+- Email: epanuiustin@gmail.com

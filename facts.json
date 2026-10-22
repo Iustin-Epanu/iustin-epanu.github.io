@@ -1,0 +1,207 @@
+{
+  "_readme": [
+    "Single source of truth for every public page, bio and schema about Iustin Epanu.",
+    "Nothing may be published about him that is not in this file.",
+    "Public copy: private notes and unpublished items are kept out of this repository."
+  ],
+  "updated": "2026-10-22",
+  "person": {
+    "name": "Iustin Epanu",
+    "legalName": "George-Iustin Epanu",
+    "givenName": "George-Iustin",
+    "familyName": "Epanu",
+    "alternateName": [
+      "George-Iustin Epanu",
+      "George Iustin Epanu",
+      "George Epanu",
+      "Epanu Iustin",
+      "Epanu George-Iustin",
+      "Iustin Ships"
+    ],
+    "location": "Cluj-Napoca, Romania",
+    "nationality": "Romanian",
+    "email": "epanuiustin@gmail.com",
+    "oneLiner": "Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University in Cluj-Napoca and the co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS.",
+    "headline": "AI student at Babeș-Bolyai University, co-founder of Resto",
+    "languages": [
+      "Romanian (native)",
+      "English (C1)"
+    ],
+    "knowsAbout": [
+      "Artificial intelligence",
+      "Machine learning",
+      "Data science",
+      "Python",
+      "TypeScript",
+      "React",
+      "Supabase",
+      "PostgreSQL",
+      "AI agents",
+      "Workflow automation",
+      "Startups"
+    ],
+    "avatar": "https://avatars.githubusercontent.com/u/132597312?v=4"
+  },
+  "site": "https://iustin-epanu.github.io/",
+  "sameAs": [
+    "https://www.linkedin.com/in/iustinepanu",
+    "https://github.com/Iustin-Epanu",
+    "https://www.youtube.com/@iustinships",
+    "https://x.com/iustinships",
+    "https://www.instagram.com/iusty64/",
+    "https://www.facebook.com/profile.php?id=100009359335338",
+    "https://www.launchup.club/founders/iustin"
+  ],
+  "education": [
+    {
+      "id": "ubb-ai",
+      "degree": "BSc Artificial Intelligence",
+      "institution": "Babeș-Bolyai University (UBB), Faculty of Mathematics and Computer Science",
+      "institutionUrl": "https://www.cs.ubbcluj.ro/",
+      "city": "Cluj-Napoca",
+      "start": "2025-09",
+      "end": "2028-06 (expected)",
+      "status": "Year 2 student. Never write graduate.",
+      "highlights": [
+        "Year 1 average 9.83 / 10",
+        "One of the first cohorts of UBB's new Artificial Intelligence programme"
+      ]
+    }
+  ],
+  "work": [
+    {
+      "id": "resto",
+      "role": "Co-founder",
+      "org": "Resto",
+      "url": "https://restonow.app",
+      "start": "2026",
+      "end": "present",
+      "city": "Cluj-Napoca",
+      "summary": "Resto shows which restaurants have tables free right now, live from their POS, plus events and discounts. No bookings, no waiting, just walk in.",
+      "publicFigures": [
+        "Around 1,600 restaurants mapped across Romania",
+        "More than 30 restaurants live on the platform",
+        "Two founders"
+      ],
+      "tech": "React SPA, Bun POS webhook server, Supabase; provider-agnostic POS adapter pattern with HMAC-verified webhooks and a capacity engine that maps occupancy to green, yellow and red.",
+      "proof": [
+        "https://restonow.app",
+        "https://ro.linkedin.com/company/restonowapp",
+        "https://www.launchup.club/startups/resto-1445f7",
+        "https://www.youtube.com/@iustinships"
+      ]
+    },
+    {
+      "id": "imperium",
+      "role": "Data Scientist",
+      "org": "Imperium Team SRL",
+      "url": "https://imperiumteam.ro",
+      "start": "2024-06",
+      "end": "2025-03",
+      "summary": "Machine learning on historical road-freight transport data (Python, TensorFlow, pandas, scikit-learn, NetworkX, OR-Tools); automated CMR, invoice and delivery-note workflows; optimised PostgreSQL and MySQL for large shipment datasets. In his own account, the models cut operating costs by about 20 percent on high-frequency repeat routes.",
+      "attributionNote": "The 20 percent figure must always be attributed (in his account / he reports), never presented as audited.",
+      "proof": [
+        "https://www.linkedin.com/in/iustinepanu"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "resto",
+      "name": "Resto",
+      "year": "2026",
+      "summary": "Live restaurant availability app, see work.resto.",
+      "url": "https://restonow.app"
+    },
+    {
+      "id": "cadpilot",
+      "name": "CADPilot",
+      "year": "2026",
+      "event": "Innovation Labs 2026 national hackathon (March 2026, Bucharest)",
+      "role": "Pitcher, organiser and data researcher in a team of four",
+      "result": "Participated; the team did not advance. No ranking.",
+      "summary": "A copilot-style AI agent for CAD tools (Autodesk, SolidWorks, Fusion 360, CATIA) that turns natural-language prompts or 2D sketches into parametric 3D models. User research: 44 percent of the users surveyed said they would pay a monthly subscription and 80 percent would want to try it.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/CADPilot",
+        "https://www.linkedin.com/posts/iustinepanu_hackathon-students-entrepreneurship-activity-7443347929773506560-edIw"
+      ]
+    },
+    {
+      "id": "cnc-assistant",
+      "name": "AI assistant for CNC factories",
+      "year": "2025",
+      "event": "Craiova Hackathon 2025 (17 to 19 October 2025, Craiova)",
+      "role": "Pitcher, organiser and data researcher",
+      "result": "Participated. No ranking.",
+      "summary": "An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time; the team estimated at least 30 percent cost reduction for mid-sized CNC factories without replacing machines.",
+      "proof": [
+        "https://www.linkedin.com/posts/iustinepanu_recently-ive-had-the-opportunity-of-participating-activity-7395207824139759617-ierA"
+      ]
+    },
+    {
+      "id": "resto-outreach",
+      "name": "resto-outreach",
+      "year": "2026",
+      "summary": "A Python pipeline that pulls venues from Google Places, finds a public contact address, creates restaurant records in Supabase and sends onboarding emails through Brevo, scheduled on GitHub Actions.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/resto-outreach"
+      ]
+    },
+    {
+      "id": "imperium-site",
+      "name": "imperiumteam.ro",
+      "year": "2026",
+      "summary": "Designed, built and hosts the static website of Imperium Team SRL, a Romanian road-freight and freight-forwarding company.",
+      "proof": [
+        "https://imperiumteam.ro",
+        "https://github.com/Iustin-Epanu/imperiumteam-web"
+      ]
+    },
+    {
+      "id": "link-vault",
+      "name": "link-vault",
+      "year": "2025",
+      "summary": "A personal URL shortener built with Fastify, TypeScript and PostgreSQL.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/link-vault"
+      ]
+    },
+    {
+      "id": "platformer-3d",
+      "name": "platformer-3d",
+      "year": "2023",
+      "summary": "A 3D platformer game.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/platformer-3d"
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cambridge",
+      "name": "Cambridge B2 First (FCE), Grade A, overall score 185, certified at CEFR level C1",
+      "issuer": "Cambridge Assessment English",
+      "year": "2022",
+      "note": "Never write 'Cambridge C1' alone (reads as C1 Advanced). Never publish the scan or certificate numbers."
+    }
+  ],
+  "community": [
+    {
+      "id": "iustin-ships",
+      "name": "Iustin Ships",
+      "summary": "Build-in-public channels documenting building start-ups.",
+      "proof": [
+        "https://www.youtube.com/@iustinships",
+        "https://x.com/iustinships"
+      ]
+    },
+    {
+      "id": "launchup",
+      "name": "LaunchUp",
+      "summary": "Resto was launched on LaunchUp in week 2 (20 to 26 July 2026).",
+      "proof": [
+        "https://www.launchup.club/startups/resto-1445f7"
+      ]
+    }
+  ]
+}

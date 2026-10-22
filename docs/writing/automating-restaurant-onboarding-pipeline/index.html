@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu</title>
+<meta name="description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
+<link rel="canonical" href="https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Iustin Epanu">
+<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Ctext x='32' y='43' font-family='Helvetica%2CArial%2Csans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EIE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Iustin Epanu">
+<meta property="og:title" content="How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu">
+<meta property="og:description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
+<meta property="og:url" content="https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/">
+<meta property="og:image" content="https://iustin-epanu.github.io/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Iustin Epanu">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ro_RO">
+<meta property="article:published_time" content="2026-10-22">
+<meta property="article:modified_time" content="2026-10-22">
+<meta property="article:author" content="https://iustin-epanu.github.io/about/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@iustinships">
+<meta name="twitter:creator" content="@iustinships">
+<meta name="twitter:title" content="How I automated restaurant onboarding for Resto with Places, Supabase and Brevo | Iustin Epanu">
+<meta name="twitter:description" content="How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.">
+<meta name="twitter:image" content="https://iustin-epanu.github.io/og-image.jpg">
+<meta name="twitter:image:alt" content="Iustin Epanu">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "@id": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/#article",
+      "headline": "How I automated restaurant onboarding for Resto with Places, Supabase and Brevo",
+      "description": "How resto-outreach finds venues on Google Places, creates hidden restaurant pages in Supabase and emails a go-live link, run daily on GitHub Actions.",
+      "datePublished": "2026-10-22",
+      "dateModified": "2026-10-22",
+      "inLanguage": "en",
+      "url": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/",
+      "mainEntityOfPage": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/",
+      "image": "https://iustin-epanu.github.io/og-image.jpg",
+      "author": {
+        "@type": "Person",
+        "@id": "https://iustin-epanu.github.io/#person",
+        "name": "Iustin Epanu",
+        "url": "https://iustin-epanu.github.io/"
+      },
+      "publisher": {
+        "@id": "https://iustin-epanu.github.io/#person"
+      },
+      "isPartOf": {
+        "@id": "https://iustin-epanu.github.io/#website"
+      },
+      "about": {
+        "@id": "https://iustin-epanu.github.io/projects/resto-outreach/#project"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Iustin Epanu",
+          "item": "https://iustin-epanu.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Writing",
+          "item": "https://iustin-epanu.github.io/writing/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How I automated restaurant onboarding for Resto with Places, Supabase and Brevo",
+          "item": "https://iustin-epanu.github.io/writing/automating-restaurant-onboarding-pipeline/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="wordmark" href="/">Iustin Epanu<span>.</span></a>
+<nav aria-label="Main"><ul class="nav">
+<li><a href="/">Home</a></li>
+<li><a href="/about/">About</a></li>
+<li><a href="/projects/">Projects</a></li>
+<li><a href="/writing/" aria-current="page">Writing</a></li>
+<li><a href="/cv/">CV</a></li>
+<li><a href="/faq/">FAQ</a></li>
+<li><a href="/ro/" hreflang="ro" lang="ro">Română</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main">
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Iustin Epanu</a></li><li><a href="/writing/">Writing</a></li><li aria-current="page">How I automated restaurant onboarding for Resto with Places, Supabase and Brevo</li></ol></nav>
+<article>
+<header class="page-head">
+<h1>How I automated restaurant onboarding for Resto with Places, Supabase and Brevo</h1>
+<p class="meta">By <a href="/about/" rel="author">Iustin Epanu</a> · <time datetime="2026-10-22">22 October 2026</time></p>
+<p class="meta">Related project: <a href="/projects/resto-outreach/">resto-outreach</a></p>
+</header>
+<div class="prose">
+<p>Resto shows which restaurants have tables free right now, live from their POS. That only works if the restaurants are on the platform in the first place, and adding them by hand does not scale. So I wrote <code>resto-outreach</code>, a Python pipeline that pulls venues from Google Places, finds a public contact address on the venue's own website, creates a restaurant record in Supabase and sends an onboarding email through Brevo. GitHub Actions runs it on a schedule.</p>
+
+<p>This post covers the engineering and the decisions that mattered most: idempotency, taxonomy mapping, keeping the wrong venues out, and the follow-up email.</p>
+
+<h2>The shape of the pipeline</h2>
+
+<p>The repository is deliberately separate from the Resto web app. It talks to the same Supabase project but ships no web code. One run of the main entrypoint, <code>run.py</code>, does this for each target city:</p>
+
+<pre><code>Places text search -&gt; candidate place ids
+  -&gt; cheap filters on search fields (retail, accommodation)
+  -&gt; skip if google_place_id already imported
+  -&gt; Places details (paid call)
+  -&gt; geo guard: is it really in this city?
+  -&gt; crawl the venue website for a contact address (required)
+  -&gt; skip if that address was already emailed
+  -&gt; map taxonomy, build bilingual copy
+  -&gt; insert hidden restaurant row, upload photos
+  -&gt; read go-live token, provision manager login
+  -&gt; send email via Brevo, write outreach_log</code></pre>
+
+<p>The order is deliberate: everything cheap happens before everything expensive. The search request asks only for ids, names, types and business status through a field mask, so the filters can drop a supermarket or a guesthouse before I pay for a details call. The place id duplicate check also runs before details, so a known venue costs one database lookup.</p>
+
+<h2>Finding venues on Google Places</h2>
+
+<p>Places text search caps each query at roughly 60 results, so a single "restaurants in X" query never reaches the long tail of a city. The pipeline fans out across many search angles per city (coffee shops, terraces, cuisines, meal types), and for the larger cities it adds neighbourhood-scoped queries on top. Results are deduplicated by place id within the run.</p>
+
+<p>One bug taught me to pass the place type per query. The <code>includedType</code> filter used to be hard-coded to <code>restaurant</code>, which silently excluded every cafe. Now each search angle carries its own type, and terrace queries pass none at all because those venues span restaurants, cafes and bars.</p>
+
+<p>Text search is also fuzzy about geography. A query for one city happily returns venues from the next town over. Since the details response includes exact coordinates, every import goes through a geo guard in <code>geo.py</code>:</p>
+
+<pre><code>near_slug, near_km = nearest_city(lat, lng)
+if near_slug != city_slug:
+    return False, "nearest city is another one"
+if target_km &gt; MAX_KM_OVERRIDES.get(city_slug, DEFAULT_MAX_KM):
+    return False, "outside the acceptance radius"</code></pre>
+
+<p>Both conditions must hold: the searched city has to be the nearest centroid among every city the web app knows, and the venue has to sit inside that city's radius. Cities we do not target yet stay in the centroid list as magnets for venues that belong to a neighbour, and coastal resorts get much tighter radii. I would rather miss a suburb than file a venue under the wrong city.</p>
+
+<h2>Finding a public contact address</h2>
+
+<p>Places returns a website, phone, hours and photos, but never an email. <code>email_crawler.py</code> fetches the venue's homepage and, if nothing turns up, a short list of common contact paths in Romanian and English. It reads <code>mailto:</code> links first because they are the most reliable signal, then plain-text matches. A junk filter removes things that only look like addresses, such as retina image filenames, CDN and analytics domains, and hex tracking keys.</p>
+
+<p>Candidates are then scored. An address on the same domain as the website wins, and role addresses like contact or office beat personal-looking ones. Each request has a short timeout and a single attempt, and the crawler identifies itself with a user agent that links to the Resto site. If no address is found, the venue is skipped and never imported.</p>
+
+<h2>Taxonomy mapping</h2>
+
+<p>Resto has its own fixed lists of cuisine and tag slugs, and the web app's lookup tables define what is valid. <code>taxonomy_map.py</code> translates Google's <code>types[]</code> into those slugs with one rule I care about: only emit slugs that exist in our tables, never invent one.</p>
+
+<ul>
+  <li>Cuisine: the first specific Google type wins (a pizza restaurant maps to <code>pizza</code>, a wine bar to <code>bar</code>). If the only type is the generic <code>restaurant</code>, the pipeline falls back to keyword rules on the venue name, and finally to <code>international</code>.</li>
+  <li>Tags: the union of tags implied by the types (a cafe gets <code>cafe</code>, a pub gets <code>craft-beer</code>). If no type implies anything, each cuisine has a small set of starter tags. When Google marks a venue with outdoor seating, it gets <code>terrace</code>.</li>
+  <li>Validation: every slug is checked against the valid sets before insert, with a safe default if the result would be empty.</li>
+</ul>
+
+<p>The same cuisine key drives bilingual Romanian and English copy. Details are requested in Romanian, so when Google has its own editorial summary in Romanian I keep it and translate it to English through Cloud Translation, or the other way round. Translation is best effort: any failure falls back to generic copy instead of aborting the run.</p>
+
+<h2>Creating the record in Supabase</h2>
+
+<p>Each venue is inserted with <code>visible=false</code>. A database trigger then mints a one-time go-live link, which the pipeline reads back and puts in the email. Nothing appears publicly until the recipient opens that link and activates the page. The insert carries coordinates straight from Places, so the map pin and distance sorting work the moment a venue goes live. Up to four Google photos are then uploaded to Supabase Storage, replacing a cuisine fallback image.</p>
+
+<p>The pipeline also provisions a manager login so the venue can edit its own page: an Auth user, a platform user row with the manager role pinned to that restaurant, and a credentials row. This happens only once the pipeline knows it will send, so it does not leave orphan accounts behind. If provisioning fails, the email still goes out, just without the login card.</p>
+
+<h2>Idempotency</h2>
+
+<p>The pipeline runs daily, gets re-run by hand, and sometimes dies halfway. Re-running it must never import the same venue twice or email the same address twice. That guarantee lives in several layers:</p>
+
+<pre><code>create unique index if not exists restaurants_google_place_id_key
+  on restaurants (google_place_id) where google_place_id is not null;</code></pre>
+
+<ul>
+  <li>A partial unique index on <code>google_place_id</code> backs the application-level check. It is partial so hand-added rows without a place id do not collide.</li>
+  <li><code>outreach_log</code> records every attempt with a status. Before sending, the pipeline checks for an earlier <code>sent</code> row for that address.</li>
+  <li>Manager provisioning short-circuits if credentials already exist, and recovers from a duplicate Auth user by reusing it, so partial runs converge.</li>
+  <li>Both workflows use a GitHub Actions <code>concurrency</code> group, so two runs never write or send at the same time.</li>
+  <li>The SQL migrations are additive and use <code>if not exists</code>, so they are safe to re-run.</li>
+</ul>
+
+<p>One honest trade-off: insert and send are not a single transaction. If the insert succeeds and the send fails, the failure is logged, and the next run skips the venue because its place id exists. Failures are recorded for review rather than retried automatically.</p>
+
+<h2>The follow-up</h2>
+
+<p><code>followup.py</code> is a second, independent job. Once a venue has activated its page, the next step is to suggest connecting its POS so Resto can show live table capacity. The catch is that redeeming a go-live link flips <code>visible</code> and deletes the link row, but stores no timestamp. So the job supplies that signal itself: each run finds live venues that came through outreach and stamps each one into an <code>onboarding_followup</code> table the first time it sees it.</p>
+
+<p>That table's primary key is <code>restaurant_id</code>, stamping uses an upsert that ignores duplicates, and only rows still marked <code>pending</code> are ever sent. Each venue therefore gets at most one follow-up. Rows become due after a configurable delay (one day by default in the current workflow), venues that already connected their POS are marked skipped, and a <code>--backfill</code> flag exists for a one-time catch-up.</p>
+
+<h2>Opt-out handling, accurately</h2>
+
+<p>Both emails include a <code>List-Unsubscribe</code> header and a visible opt-out link in the footer, along with the sender name and city and a line explaining that the venue was contacted because it is listed publicly on Google Maps. The unsubscribe target is a configurable URL, with a <code>mailto:</code> address as the fallback. What the code does not do is read opt-outs back: there is no suppression table in this repository, so acting on an unsubscribe happens outside the pipeline. The outreach email also only goes to an address once, and the follow-up only reaches venues that chose to activate their page.</p>
+
+<h2>Scheduling on GitHub Actions</h2>
+
+<p>The outreach workflow runs on a daily cron, and the follow-up runs an hour later. Both can also be dispatched manually with a <code>dry_run</code> input that does discovery, crawling and mapping but writes nothing and sends nothing. All keys live in repository secrets. A per-city give-up counter abandons a city once consecutive candidates stop producing fresh leads, so one mined-out city cannot eat the run, and unused budget rolls forward to the next city.</p>
+
+<p>Most of the work in an automation like this is not the happy path. It is deciding what to skip and making every step safe to repeat.</p>
+
+<h2>About the author</h2>
+
+<p>Iustin Epanu is an AI student at Babeș-Bolyai University in Cluj-Napoca and the co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS. More on the <a href="/about/">about page</a>.</p>
+</div>
+</article>
+<p style="margin-top:3rem"><a href="/writing/">All writing</a></p>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Iustin Epanu, Cluj-Napoca, Romania. Last updated: <time datetime="2026-10-22">22 October 2026</time></p>
+<ul>
+<li><a href="https://www.linkedin.com/in/iustinepanu" rel="me">LinkedIn</a></li>
+<li><a href="https://github.com/Iustin-Epanu" rel="me">GitHub</a></li>
+<li><a href="mailto:epanuiustin@gmail.com">Email</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

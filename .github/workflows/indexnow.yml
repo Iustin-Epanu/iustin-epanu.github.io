@@ -1,0 +1,71 @@
+name: IndexNow
+
+# After the site in docs/ changes, tell IndexNow (Bing, Yandex, Seznam, Naver
+# and others) about every URL in the live sitemap. Uses only curl and python3.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE: https://iustin-epanu.github.io
+  HOST: iustin-epanu.github.io
+  KEY: 16e34f49857149c71342cf8396231a8e
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for GitHub Pages to deploy
+        run: sleep 90
+
+      - name: Fetch the live sitemap
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsSL "$SITE/sitemap.xml" -o sitemap.xml; then
+              exit 0
+            fi
+            echo "sitemap not reachable yet, retrying in 30 seconds"
+            sleep 30
+          done
+          echo "could not fetch $SITE/sitemap.xml"
+          exit 1
+
+      - name: Build the IndexNow payload
+        run: |
+          python3 - <<'PY'
+          import json, os
+          import xml.etree.ElementTree as ET
+          ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [loc.text.strip() for loc in ET.parse("sitemap.xml").getroot().findall("s:url/s:loc", ns)]
+          host = os.environ["HOST"]
+          urls = [u for u in urls if u.split("/")[2] == host]
+          payload = {
+              "host": host,
+              "key": os.environ["KEY"],
+              "keyLocation": f"{os.environ['SITE']}/{os.environ['KEY']}.txt",
+              "urlList": urls,
+          }
+          with open("payload.json", "w") as f:
+              json.dump(payload, f)
+          print(f"{len(urls)} URLs")
+          print("\n".join(urls))
+          PY
+
+      - name: Submit to IndexNow
+        run: |
+          code=$(curl -sS -o response.txt -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data @payload.json)
+          echo "IndexNow responded with HTTP $code"
+          cat response.txt || true
+          case "$code" in
+            200|202) exit 0 ;;
+            *) exit 1 ;;
+          esac

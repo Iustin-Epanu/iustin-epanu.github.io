@@ -84,7 +84,11 @@ SKILL_LINKS = {
     "Cloudflare Workers": "/projects/waggle/",
     "Applied cryptography": "/projects/waggle/",
     "GNSS integrity": "/projects/phage/",
-    "Machine learning": "/about/#work-imperium",
+    "Machine learning": "/projects/edge-llm-stack/",
+    "On-device LLM inference": "/projects/edge-llm-stack/",
+    "Speculative decoding": "/projects/edge-llm-stack/",
+    "LoRA fine-tuning": "/projects/edge-llm-stack/",
+    "Apple Metal and MLX": "/projects/edge-llm-stack/",
     "Data science": "/about/#work-imperium",
     "Python": "/projects/resto-outreach/",
     "TypeScript": "/projects/waggle/",
@@ -120,6 +124,7 @@ PAGED_PROJECTS = set()
 # Short, complete descriptions for cards, meta descriptions and llms.txt. Each one
 # only rewords what the project's entry in facts.json already says.
 PROJECT_BLURB = {
+    "edge-llm-stack": "A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.",
     "waggle": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted. Built by Iustin Epanu in 2026.",
     "phage": "Phage is a physics-based early warning for GNSS jamming and spoofing. 1st place at the 12th CASSINI Hackathon Romania, 2026; Iustin Epanu is co-founder and CEO.",
     "resto": "Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.",
@@ -686,6 +691,7 @@ def accomplishments(facts):
     ccc_d = get(facts, "awards", "ccc-data-ai")
     hack = get(facts, "awards", "hackstage")
     burn = get(facts, "projects", "burnrate")
+    edge = get(facts, "projects", "edge-llm-stack")
     cad = get(facts, "projects", "cadpilot")
     cnc = get(facts, "projects", "cnc-assistant")
     cert = facts["certifications"][0]
@@ -704,6 +710,12 @@ def accomplishments(facts):
             "ro": "A construit waggle, prin care agenții AI de programare ai unei echipe (Claude Code, Codex, Gemini CLI, Cursor și alții) lucrează împreună de pe mai multe calculatoare, criptat end-to-end",
             "when_en": f"{month(waggle['start'])} to present", "when_ro": f"din {month(waggle['start'], 'ro')} până în prezent",
             "proof": waggle["url"], "link": "/projects/waggle/",
+        },
+        {
+            "en": "Built a local LLM stack that runs a 30B model offline on a 24 GB laptop with custom Metal GPU kernels: 20 of 20 on a HumanEval+ subset, and 13 of 15 on AIME 2025 I after a bug fix and a re-run of the missed problems",
+            "ro": "A construit un sistem LLM local care rulează un model de 30B offline pe un laptop cu 24 GB, cu nuclee GPU Metal proprii: 20 din 20 pe un subset HumanEval+ și 13 din 15 la AIME 2025 I, după repararea unui bug și reluarea problemelor ratate",
+            "when_en": "December 2026", "when_ro": "decembrie 2026",
+            "proof": edge["proof"][0], "link": "/projects/edge-llm-stack/",
         },
         {
             "en": "9th worldwide and 3rd in Romania at the 42nd Cloudflight Coding Contest, AI Engineer Classic, with a Claude Code workflow that ran a coordinator agent and three helpers in parallel",
@@ -933,6 +945,7 @@ def build_home(site):
 <li><a class="card" href="/about/"><strong>About</strong><span>Education, work, projects, skills and his official profiles.</span></a></li>
 <li><a class="card" href="/projects/waggle/"><strong>waggle</strong><span>The coordination layer for teams of AI coding agents that he built.</span></a></li>
 <li><a class="card" href="/projects/phage/"><strong>Phage</strong><span>GNSS spoofing detection, 1st place at CASSINI Hackathon Romania 2026.</span></a></li>
+<li><a class="card" href="/projects/edge-llm-stack/"><strong>Edge Frontier LLM Stack</strong><span>A 30B language model running offline on a laptop, with his own Metal kernels.</span></a></li>
 <li><a class="card" href="/projects/"><strong>Projects</strong><span>waggle, Phage, competition bots, Resto and hackathon projects, with proof links.</span></a></li>
 <li><a class="card" href="/writing/"><strong>Writing</strong><span>Notes and articles about what he is building.</span></a></li>
 <li><a class="card" href="/cv/"><strong>CV</strong><span>The full CV, plus a one-page PDF.</span></a></li>
@@ -1182,7 +1195,7 @@ def build_projects(site, articles):
             lines.append("<p><strong>Proof:</strong> " + ", ".join(ext_link(u, proof_label(u)) for u in v["proof"]) + "</p>")
         more.append(f'<div class="entry" id="{esc(pr["id"])}">\n<h3>{esc(pr["name"])}</h3>\n' + "\n".join(lines) + "\n</div>")
     title = "Projects by Iustin Epanu"
-    desc = "Projects by Iustin Epanu: waggle, Phage (CASSINI Hackathon Romania winner), Cloudflight Coding Contest bots, burnrate, Resto, CADPilot and more, each with proof links."
+    desc = "Projects by Iustin Epanu: waggle, Phage (CASSINI Hackathon Romania winner), a 30B LLM on a laptop, Cloudflight Coding Contest bots, burnrate, Resto, CADPilot and more, each with proof links."
     more_html = ""
     if more:
         more_html = '<h2 id="more">More projects</h2>\n' + "\n".join(more)
@@ -1190,7 +1203,7 @@ def build_projects(site, articles):
 {crumbs_html(trail)}
 <header class="page-head">
 <h1>Projects</h1>
-<p class="lede">What Iustin Epanu has built or worked on, from waggle and Phage to Resto, competition bots and hackathon projects. Each entry lists the result and links you can check, and his role where he was part of a team.</p>
+<p class="lede">What Iustin Epanu has built or worked on, from waggle, Phage and a local LLM stack to Resto, competition bots and hackathon projects. Each entry lists the result and links you can check, and his role where he was part of a team.</p>
 </header>
 <ul class="cards">
 {chr(10).join(cards)}
@@ -1223,6 +1236,8 @@ def build_projects(site, articles):
         title = f"{pr['name']} ({pr['year']}), a project by Iustin Epanu"
         if pr["id"] == "waggle":
             title = "waggle, a coordination layer for teams of AI coding agents, built by Iustin Epanu"
+        elif pr["id"] == "edge-llm-stack":
+            title = "Running a 30B LLM offline on a 24 GB MacBook, by Iustin Epanu"
         elif pr["id"] == "phage":
             title = "Phage, GNSS spoofing detection, CASSINI Hackathon Romania 2026 winner"
         desc = blurb(v)
@@ -1484,6 +1499,11 @@ def build_faq(site):
          'everyone on a team, across machines. Agents share one board, claim files before editing, ask each other '
          'questions and land changes in order, end to end encrypted. Iustin built it in November 2026 after his '
          'hackathon team\'s agents kept overwriting each other. See <a href="https://wagglehub.dev">wagglehub.dev</a>.</p>'),
+        ("Does Iustin Epanu work on machine learning?",
+         '<p>Yes. His <a href="/projects/edge-llm-stack/">Edge Frontier LLM Stack</a> runs a 30B language model offline on a '
+         '24 GB MacBook Pro, with custom Metal GPU kernels for speculative decoding and a custom-trained '
+         'LoRA. For the Cloudflight Coding Contest he trained an AlphaZero-style bot in PyTorch (11th worldwide), and he '
+         'worked as a data scientist on road-freight data before that.</p>'),
         ("Did Iustin Epanu win the CASSINI Hackathon?",
          '<p>Yes. His team\'s project Phage won 1st place at the 12th CASSINI Hackathon Romania, held in Bucharest from '
          '27 to 29 November 2026 for the EU Agency for the Space Programme. He was co-founder, CEO and pitch lead in a '
@@ -1660,7 +1680,7 @@ def build():
 
     articles = load_articles()
     PAGED_PROJECTS.clear()
-    PAGED_PROJECTS.update(("resto", "waggle", "phage"))
+    PAGED_PROJECTS.update(("resto", "waggle", "phage", "edge-llm-stack"))
     PAGED_PROJECTS.update(a["projectId"] for a in articles if a.get("projectId"))
     site = Site(facts)
     build_home(site)

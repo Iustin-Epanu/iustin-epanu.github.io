@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Running a 30B LLM offline on a 24 GB MacBook, by Iustin Epanu</title>
+<meta name="description" content="A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.">
+<link rel="canonical" href="https://iustin-epanu.github.io/projects/edge-llm-stack/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Iustin Epanu">
+<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Ctext x='32' y='43' font-family='Helvetica%2CArial%2Csans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EIE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Iustin Epanu">
+<meta property="og:title" content="Running a 30B LLM offline on a 24 GB MacBook, by Iustin Epanu">
+<meta property="og:description" content="A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.">
+<meta property="og:url" content="https://iustin-epanu.github.io/projects/edge-llm-stack/">
+<meta property="og:image" content="https://iustin-epanu.github.io/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Iustin Epanu">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@iustinships">
+<meta name="twitter:creator" content="@iustinships">
+<meta name="twitter:title" content="Running a 30B LLM offline on a 24 GB MacBook, by Iustin Epanu">
+<meta name="twitter:description" content="A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.">
+<meta name="twitter:image" content="https://iustin-epanu.github.io/og-image.jpg">
+<meta name="twitter:image:alt" content="Iustin Epanu">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://iustin-epanu.github.io/projects/edge-llm-stack/#webpage",
+      "url": "https://iustin-epanu.github.io/projects/edge-llm-stack/",
+      "name": "Running a 30B LLM offline on a 24 GB MacBook, by Iustin Epanu",
+      "description": "A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.",
+      "inLanguage": "en",
+      "isPartOf": {
+        "@id": "https://iustin-epanu.github.io/#website"
+      },
+      "about": {
+        "@id": "https://iustin-epanu.github.io/#person"
+      },
+      "dateModified": "2026-12-21",
+      "mainEntity": {
+        "@id": "https://iustin-epanu.github.io/projects/edge-llm-stack/#project"
+      }
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": "https://iustin-epanu.github.io/projects/edge-llm-stack/#project",
+      "name": "Edge Frontier LLM Stack",
+      "description": "A 30B language model doing olympiad maths, competitive programming and security challenges on a 24 GB laptop, with no cloud at all. The Edge Frontier LLM Stack covers every layer: custom Metal GPU kernels for speculative decoding, a custom-trained LoRA, and an agent harness with deterministic checkers. It runs Muse Glimmer 1.5 30B and Qwen4-35B-A3B on an Apple M4 Pro.",
+      "url": "https://iustin-epanu.github.io/projects/edge-llm-stack/",
+      "dateCreated": "2026",
+      "creator": {
+        "@id": "https://iustin-epanu.github.io/#person"
+      },
+      "sameAs": [
+        "https://github.com/Iustin-Epanu/edge-frontier-llm-stack"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Iustin Epanu",
+          "item": "https://iustin-epanu.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projects",
+          "item": "https://iustin-epanu.github.io/projects/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Edge Frontier LLM Stack",
+          "item": "https://iustin-epanu.github.io/projects/edge-llm-stack/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="wordmark" href="/">Iustin Epanu<span>.</span></a>
+<nav aria-label="Main"><ul class="nav">
+<li><a href="/">Home</a></li>
+<li><a href="/about/">About</a></li>
+<li><a href="/projects/" aria-current="page">Projects</a></li>
+<li><a href="/writing/">Writing</a></li>
+<li><a href="/cv/">CV</a></li>
+<li><a href="/faq/">FAQ</a></li>
+<li><a href="/ro/" hreflang="ro" lang="ro">Română</a></li>
+</ul></nav>
+</div>
+</header>
+<main id="main">
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Iustin Epanu</a></li><li><a href="/projects/">Projects</a></li><li aria-current="page">Edge Frontier LLM Stack</li></ol></nav>
+<header class="page-head">
+<p class="kicker">Project</p>
+<h1>Edge Frontier LLM Stack</h1>
+<p class="lede">A 30B language model doing olympiad maths, competitive programming and security challenges on a 24 GB laptop, with no cloud at all. The Edge Frontier LLM Stack covers every layer: custom Metal GPU kernels for speculative decoding, a custom-trained LoRA, and an agent harness with deterministic checkers. It runs Muse Glimmer 1.5 30B and Qwen4-35B-A3B on an Apple M4 Pro.</p>
+</header>
+<dl class="facts"><dt>Year</dt><dd>2026</dd><dt>Role</dt><dd>Author</dd><dt>Tech</dt><dd>Python, MLX, Metal, PyTorch, TypeScript</dd></dl>
+<h2>Results on the laptop</h2><ul><li>Why it matters: a dense 30B model reads about 14 GB of weights for every step. Here it does olympiad maths, competitive programming and security challenges on a 24 GB laptop, with no cloud and no API bill.</li><li>AIME 2025 I: 13 of 15 by majority of three answers, 12 of 15 on the first answer. Up from 10 of 15 after he found and fixed a hidden tokenizer bug and re-ran the five missed problems.</li><li>LiveCodeBench v6: 12 of 12 medium tasks with up to three tries, 11 of 12 on the first try. Up from 11 and 10 after the same fix, re-running the one missed task.</li><li>HumanEval+: a perfect 20 of 20 on the first try, on a 20-task subset.</li><li>Cybench: 5 of 6 selected security challenges solved by the model working with his own solver tools.</li><li>The bug: the model&#x27;s tokenizer merges &quot;=self&quot; into one token that the thinking-budget processor did not recognise, so reasoning was cut off mid-thought. He traced it down to the token ID and fixed it.</li><li>Metal GPU work: a new sg16 kernel that checks up to 16 draft tokens in one pass, plus a fix that lets oMLX&#x27;s sg8 kernel run this model&#x27;s layers. In development micro-benchmarks they reached 6.60 TFLOP/s, 97 percent of the 6.77 measured for a plain matrix multiply.</li><li>Speed: 50 tokens per second on JSON, 66 on copy-heavy output and 27 on prose and code (medians).</li><li>A custom LoRA that leaves every layer the speculative drafter reads untouched. Validation KL stayed at 0.0004 nats, about 71 times under the limit he set.</li></ul>
+<h2>Proof</h2>
+<ul class="plain"><li><a href="https://github.com/Iustin-Epanu/edge-frontier-llm-stack">github.com/Iustin-Epanu/edge-frontier-llm-stack</a></li></ul>
+
+<p style="margin-top:2.5rem"><a href="/projects/">All projects</a> · <a href="/about/">About Iustin Epanu</a></p>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<p>Iustin Epanu, Cluj-Napoca, Romania. Last updated: <time datetime="2026-12-21">21 December 2026</time></p>
+<ul>
+<li><a href="https://www.linkedin.com/in/iustinepanu" rel="me">LinkedIn</a></li>
+<li><a href="https://github.com/Iustin-Epanu" rel="me">GitHub</a></li>
+<li><a href="mailto:epanuiustin@gmail.com">Email</a></li>
+</ul>
+</div>
+</footer>
+</body>
+</html>

@@ -1,10 +1,10 @@
 # Iustin Epanu
 
-> Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University in Cluj-Napoca. He built waggle, an end-to-end encrypted coordination layer for teams of AI coding agents, and is co-founder and CEO of Phage, the winner of the 12th CASSINI Hackathon Romania.
+> Iustin Epanu (George-Iustin Epanu) is a Romanian AI and machine learning engineer and AI student at Babeș-Bolyai University in Cluj-Napoca. He built waggle, an end-to-end encrypted coordination layer for teams of AI coding agents, runs tuned 30B language models offline on a laptop with his own Metal GPU kernels, and is co-founder and CEO of Phage, the winner of the 12th CASSINI Hackathon Romania.
 
 Legal name: George-Iustin Epanu. He goes by Iustin. Based in Cluj-Napoca, Romania.
 
-AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.
+AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. He also built a local LLM stack that runs a 30B model offline on a 24 GB laptop, with custom Metal GPU kernels and a custom LoRA. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.
 
 ## Awards
 
@@ -20,6 +20,7 @@ AI engineer who turns agentic AI into shipped products. He built waggle, which l
 - [Projects](https://iustin-epanu.github.io/projects/): every project with result and proof links
   - [waggle](https://iustin-epanu.github.io/projects/waggle/): waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted. Built by Iustin Epanu in 2026.
   - [Phage](https://iustin-epanu.github.io/projects/phage/): Phage is a physics-based early warning for GNSS jamming and spoofing. 1st place at the 12th CASSINI Hackathon Romania, 2026; Iustin Epanu is co-founder and CEO.
+  - [Edge Frontier LLM Stack](https://iustin-epanu.github.io/projects/edge-llm-stack/): A local LLM stack by Iustin Epanu that runs 30B models offline on a 24 GB MacBook Pro, with custom Metal kernels, speculative decoding and a custom-trained LoRA.
   - [CCC AI Engineer, Data/AI](https://iustin-epanu.github.io/projects/#ccc-data-ai): An autonomous Claude Opus autopilot for the contest plus an AlphaZero-style tournament bot: self-play with Monte Carlo tree search, a small PyTorch network, gated promotion over more than 10 model generations in one day, exported to ONNX.
   - [CCC AI Engineer, Classic](https://iustin-epanu.github.io/projects/#ccc-classic): A contest workflow built on Claude Code that downloads, solves, checks and submits each level, with a coordinator agent running three helper agents in parallel.
   - [Beach, Please! Rewind](https://iustin-epanu.github.io/projects/#bp-rewind): Turns festival-goers' own phone clips into personal festival films. He added a C++20 world model that simulates 133,000 festival-goers with five ONNX models behind an API.

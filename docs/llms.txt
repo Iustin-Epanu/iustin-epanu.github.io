@@ -1,14 +1,30 @@
 # Iustin Epanu
 
-> Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University in Cluj-Napoca and the co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS.
+> Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University in Cluj-Napoca. He built waggle, an end-to-end encrypted coordination layer for teams of AI coding agents, and is co-founder and CEO of Phage, the winner of the 12th CASSINI Hackathon Romania.
 
 Legal name: George-Iustin Epanu. He goes by Iustin. Based in Cluj-Napoca, Romania.
+
+AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.
+
+## Awards
+
+- 1st place, 12th CASSINI Hackathon Romania, EU Space for Peace and Resilience, 27 to 29 November 2026, Bucharest: Phage, as co-founder, CEO and pitch lead, in a team of six. 1st of 19 pitching teams, 2,000 euros, fast track into ROTSA and Techcelerator programmes, Romania's entry at the European final.
+- 9th worldwide, 3rd in Romania, 42nd Cloudflight Coding Contest, AI Engineer Classic, 23 October 2026, Cluj-Napoca: Team Krateo; 3rd-place prize in Cluj. AI tools were allowed, so the team pre-built a Claude Code workflow in which a coordinator agent ran three helper agents in parallel.
+- 11th worldwide, 5th in Romania, 42nd Cloudflight Coding Contest, AI Engineer Data/AI, 23 October 2026, Cluj-Napoca: Team The Posers, 2nd in Cluj. He was the driver: an autonomous Claude Opus autopilot cleared levels 1 to 3 in 13.5 minutes, all accepted first try, and an AlphaZero-style bot (MCTS self-play, PyTorch, ONNX) went through more than 10 model generations in one day, each promoted only after a head-to-head win.
+- Finalist, top 21, HACKSTAGE 2026, 12 to 13 December 2026, Bucharest: 24-hour AI build. Team captain of a six-person team that coordinated its agents through waggle.
 
 ## Pages
 
 - [Home](https://iustin-epanu.github.io/): summary and a dated list of accomplishments with proof links
 - [About](https://iustin-epanu.github.io/about/): full profile with education, work, projects, skills and official profiles
 - [Projects](https://iustin-epanu.github.io/projects/): every project with result and proof links
+  - [waggle](https://iustin-epanu.github.io/projects/waggle/): waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted. Built by Iustin Epanu in 2026.
+  - [Phage](https://iustin-epanu.github.io/projects/phage/): Phage is a physics-based early warning for GNSS jamming and spoofing. 1st place at the 12th CASSINI Hackathon Romania, 2026; Iustin Epanu is co-founder and CEO.
+  - [CCC AI Engineer, Data/AI](https://iustin-epanu.github.io/projects/#ccc-data-ai): An autonomous Claude Opus autopilot for the contest plus an AlphaZero-style tournament bot: self-play with Monte Carlo tree search, a small PyTorch network, gated promotion over more than 10 model generations in one day, exported to ONNX.
+  - [CCC AI Engineer, Classic](https://iustin-epanu.github.io/projects/#ccc-classic): A contest workflow built on Claude Code that downloads, solves, checks and submits each level, with a coordinator agent running three helper agents in parallel.
+  - [Beach, Please! Rewind](https://iustin-epanu.github.io/projects/#bp-rewind): Turns festival-goers' own phone clips into personal festival films. He added a C++20 world model that simulates 133,000 festival-goers with five ONNX models behind an API.
+  - [burnrate](https://iustin-epanu.github.io/projects/#burnrate): Traces every NASA microgravity flame test to its source in NASA's Physical Sciences Informatics data: an expert AI agent with 11 tools over 24 experiments (16,376 files) and a hallucination guard that drops any experiment ID a tool did not return, plus computer-vision flame tracking on Space Station video.
+  - [SteadyPlan](https://iustin-epanu.github.io/projects/#steadyplan): Instalment plans for dental clinics. A Claude Agent SDK agent with an in-process MCP server and hard guardrails: the model never computes a number (every figure must come from a tool), banned-claim lint, schema-validated output and a self-correcting retry.
   - [Resto](https://iustin-epanu.github.io/projects/resto/): Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.
   - [CADPilot](https://iustin-epanu.github.io/projects/cadpilot/): CADPilot is an AI copilot for CAD tools that turns prompts or 2D sketches into parametric 3D models, made by a team of four at Innovation Labs 2026.
   - [AI assistant for CNC factories](https://iustin-epanu.github.io/projects/#cnc-assistant): An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time, made at Craiova Hackathon 2025.

@@ -4,7 +4,7 @@
     "Nothing may be published about him that is not in this file.",
     "Public copy: private notes and unpublished items are kept out of this repository."
   ],
-  "updated": "2026-10-22",
+  "updated": "2026-12-21",
   "person": {
     "name": "Iustin Epanu",
     "legalName": "George-Iustin Epanu",
@@ -21,26 +21,89 @@
     "location": "Cluj-Napoca, Romania",
     "nationality": "Romanian",
     "email": "epanuiustin@gmail.com",
-    "oneLiner": "Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University in Cluj-Napoca and the co-founder of Resto, an app that shows live restaurant availability straight from the restaurant's POS.",
-    "headline": "AI student at Babeș-Bolyai University, co-founder of Resto",
+    "oneLiner": "Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University in Cluj-Napoca. He built waggle, an end-to-end encrypted coordination layer for teams of AI coding agents, and is co-founder and CEO of Phage, the winner of the 12th CASSINI Hackathon Romania.",
+    "headline": "AI engineer. Founder of waggle, co-founder and CEO of Phage (1st place, CASSINI Hackathon Romania 2026), co-founder of Resto",
     "languages": [
       "Romanian (native)",
       "English (C1)"
     ],
     "knowsAbout": [
       "Artificial intelligence",
+      "AI agents",
+      "Multi-agent systems",
+      "Claude Code",
+      "Claude Agent SDK",
+      "Model Context Protocol (MCP)",
+      "LLM engineering",
+      "Prompt-injection defence",
       "Machine learning",
+      "Reinforcement learning",
+      "PyTorch",
       "Data science",
       "Python",
+      "Go",
       "TypeScript",
+      "Cloudflare Workers",
+      "Applied cryptography",
       "React",
       "Supabase",
       "PostgreSQL",
-      "AI agents",
       "Workflow automation",
+      "GNSS integrity",
       "Startups"
     ],
-    "avatar": "https://avatars.githubusercontent.com/u/132597312?v=4"
+    "avatar": "https://avatars.githubusercontent.com/u/132597312?v=4",
+    "jobTitle": "AI Engineer",
+    "summary": "AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.",
+    "skillGroups": {
+      "AI and agents": [
+        "Multi-agent orchestration",
+        "Claude Code (plugins, hooks, skills, subagents)",
+        "Claude Agent SDK",
+        "MCP servers",
+        "LangGraph",
+        "Tool-use guardrails and hallucination control",
+        "Prompt-injection defence",
+        "Eval-gated model promotion",
+        "Model routing and token budgets",
+        "LLM automation pipelines"
+      ],
+      "Machine learning": [
+        "PyTorch",
+        "MCTS and self-play reinforcement learning",
+        "ONNX",
+        "Computer vision",
+        "scikit-learn",
+        "TensorFlow",
+        "pandas, NumPy",
+        "OR-Tools, NetworkX"
+      ],
+      "Engineering": [
+        "Go",
+        "TypeScript",
+        "Python",
+        "SQL",
+        "C and C++",
+        "WebSockets",
+        "Cloudflare Workers, Durable Objects, R2",
+        "Next.js, React",
+        "Bun, Node",
+        "PostgreSQL, Supabase, SQLite",
+        "GitHub Actions"
+      ],
+      "Security": [
+        "Applied cryptography (Ed25519, X25519, XChaCha20-Poly1305)",
+        "Threat modelling",
+        "Signed releases and supply-chain hardening"
+      ],
+      "Product": [
+        "Stripe billing",
+        "Pricing and licensing",
+        "Pitching",
+        "Fundraising",
+        "Outbound automation"
+      ]
+    }
   },
   "site": "https://iustin-epanu.github.io/",
   "sameAs": [
@@ -64,23 +127,65 @@
       "status": "Year 2 student. Never write graduate.",
       "highlights": [
         "Year 1 average 9.83 / 10",
-        "One of the first cohorts of UBB's new Artificial Intelligence programme"
+        "State-funded place; programme taught in English",
+        "One of the first cohorts of UBB's new Artificial Intelligence programme",
+        "Selected for an Erasmus+ study mobility"
       ]
     }
   ],
   "work": [
     {
+      "id": "waggle",
+      "role": "Founder and AI engineer",
+      "org": "waggle",
+      "url": "https://wagglehub.dev",
+      "start": "2026-11",
+      "end": "present",
+      "city": "Cluj-Napoca",
+      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted. Invite-only beta with published pricing.",
+      "highlights": [
+        "Built it on his own after his team's agents kept overwriting each other at a hackathon; it now works with six agent CLIs on macOS, Linux and Windows.",
+        "Agents share one live board, claim files before editing, ask each other questions and land changes in order, so a team can run many agents on one repository without collisions.",
+        "Field-tested at two hackathons: up to 18 agent sessions on one repository and 184 pull requests merged in about 30 hours.",
+        "Took it from idea to an invite-only beta with published pricing, remote control from Slack, Discord, Telegram and WhatsApp, and Stripe billing in five weeks."
+      ],
+      "proof": [
+        "https://wagglehub.dev",
+        "https://github.com/Iustin-Epanu/waggle",
+        "https://wagglehub.dev/hackathons"
+      ]
+    },
+    {
+      "id": "phage",
+      "role": "Co-founder and CEO",
+      "org": "Phage",
+      "start": "2026-11",
+      "end": "present",
+      "city": "Bucharest and Cluj-Napoca",
+      "summary": "Phage is an independent, physics-based early warning for satellite positioning: every second it tells critical infrastructure (telecom sites, substations, ports) whether a GNSS reference station can be trusted, and flags jamming and spoofing across Galileo, GPS and BeiDou.",
+      "highlights": [
+        "Came up with the idea and led the pitch that won 1st place (2,000 euros) out of 19 teams at the 12th CASSINI Hackathon Romania, run for the EU Agency for the Space Programme (EUSPA); represented Romania at the European final.",
+        "On Jammertest 2025 data the roughly 1 KB physics model flagged 19 of 20 jamming and spoofing attacks against 14 for dual-frequency RAIM, with the first alarm at 6 seconds instead of 385.",
+        "Built an AI-driven multi-channel outreach engine (email, LinkedIn, X, contact forms, plus an agent that completes the forms investors send back): more than 1,400 personalised messages in 13 days, 196 replies and calls with seven venture funds."
+      ],
+      "proof": [
+        "https://business-review.eu/tech/it/team-phage-wins-first-prize-worth-e2000-with-a-technology-that-detects-errors-and-attacks-on-gnss-signals-304046",
+        "https://www.romania-insider.com/life/satellite-navigation-monitoring-tool-wins-cassini-hackathon-romania",
+        "https://cassini.eu/hackathons/romania"
+      ]
+    },
+    {
       "id": "resto",
       "role": "Co-founder",
       "org": "Resto",
       "url": "https://restonow.app",
-      "start": "2026",
+      "start": "2026-05",
       "end": "present",
       "city": "Cluj-Napoca",
       "summary": "Resto shows which restaurants have tables free right now, live from their POS, plus events and discounts. No bookings, no waiting, just walk in.",
       "publicFigures": [
+        "35 venues on the platform across 15 Romanian cities",
         "Around 1,600 restaurants mapped across Romania",
-        "More than 30 restaurants live on the platform",
         "Two founders"
       ],
       "tech": "React SPA, Bun webhook server and Supabase; a provider-agnostic POS connector pattern where webhooks are thin pings on per-venue secret URLs that trigger an authenticated re-fetch, backed by a 90-second reconciliation poller, plus a capacity engine that maps occupancy to green, yellow and red.",
@@ -89,6 +194,11 @@
         "https://ro.linkedin.com/company/restonowapp",
         "https://www.launchup.club/startups/resto-1445f7",
         "https://www.youtube.com/@iustinships"
+      ],
+      "highlights": [
+        "Designed the real-time POS pipeline: provider-agnostic adapters, webhook pings on per-venue secret URLs that trigger an authenticated re-fetch, a 90-second reconciliation poller and a live occupancy engine.",
+        "Agent-ready: a public JSON API, an OpenAPI spec and an MCP server that AI assistants can query.",
+        "Automated venue acquisition with resto-outreach, a Python pipeline on Google Places, Supabase, Brevo and GitHub Actions."
       ]
     },
     {
@@ -107,6 +217,87 @@
   ],
   "projects": [
     {
+      "id": "waggle",
+      "name": "waggle",
+      "year": "2026",
+      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted. Invite-only beta with published pricing.",
+      "url": "https://wagglehub.dev",
+      "proof": [
+        "https://wagglehub.dev",
+        "https://github.com/Iustin-Epanu/waggle",
+        "https://wagglehub.dev/hackathons"
+      ]
+    },
+    {
+      "id": "phage",
+      "name": "Phage",
+      "year": "2026",
+      "event": "12th CASSINI Hackathon Romania (27 to 29 November 2026, Bucharest)",
+      "role": "Co-founder, CEO and pitch lead in a team of six",
+      "result": "1st place, 2,000 euros; Romania's entry at the European final.",
+      "summary": "Phage is an independent, physics-based early warning for satellite positioning: every second it tells critical infrastructure (telecom sites, substations, ports) whether a GNSS reference station can be trusted, and flags jamming and spoofing across Galileo, GPS and BeiDou.",
+      "proof": [
+        "https://business-review.eu/tech/it/team-phage-wins-first-prize-worth-e2000-with-a-technology-that-detects-errors-and-attacks-on-gnss-signals-304046",
+        "https://www.romania-insider.com/life/satellite-navigation-monitoring-tool-wins-cassini-hackathon-romania",
+        "https://cassini.eu/hackathons/romania"
+      ]
+    },
+    {
+      "id": "ccc-data-ai",
+      "name": "CCC AI Engineer, Data/AI",
+      "year": "2026",
+      "event": "42nd Cloudflight Coding Contest (23 October 2026, Cluj-Napoca)",
+      "role": "Driver: ran the autopilot and the training loop, team of three",
+      "result": "11th worldwide, 5th in Romania, 2nd in Cluj.",
+      "summary": "An autonomous Claude Opus autopilot for the contest plus an AlphaZero-style tournament bot: self-play with Monte Carlo tree search, a small PyTorch network, gated promotion over more than 10 model generations in one day, exported to ONNX.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/ccc-ai-engineer-data-ai"
+      ]
+    },
+    {
+      "id": "ccc-classic",
+      "name": "CCC AI Engineer, Classic",
+      "year": "2026",
+      "event": "42nd Cloudflight Coding Contest (23 October 2026, Cluj-Napoca)",
+      "role": "Team member, team Krateo",
+      "result": "9th worldwide, 3rd in Romania, 3rd in Cluj.",
+      "summary": "A contest workflow built on Claude Code that downloads, solves, checks and submits each level, with a coordinator agent running three helper agents in parallel.",
+      "proof": [
+        "https://github.com/Iustin-Epanu/ccc-ai-engineer-classic"
+      ]
+    },
+    {
+      "id": "bp-rewind",
+      "name": "Beach, Please! Rewind",
+      "year": "2026",
+      "event": "HACKSTAGE 2026 (12 to 13 December 2026, Bucharest)",
+      "role": "Team captain, team of six",
+      "result": "Finalist, top 21.",
+      "summary": "Turns festival-goers' own phone clips into personal festival films. He added a C++20 world model that simulates 133,000 festival-goers with five ONNX models behind an API.",
+      "proof": [
+        "https://bp-rewind.vercel.app"
+      ]
+    },
+    {
+      "id": "burnrate",
+      "name": "burnrate",
+      "year": "2026",
+      "event": "NASA Space Apps Challenge 2026 (14 to 15 November 2026, Cluj-Napoca), challenge Flame in Freefall",
+      "role": "Presenter, team The Overfitters",
+      "summary": "Traces every NASA microgravity flame test to its source in NASA's Physical Sciences Informatics data: an expert AI agent with 11 tools over 24 experiments (16,376 files) and a hallucination guard that drops any experiment ID a tool did not return, plus computer-vision flame tracking on Space Station video.",
+      "proof": [
+        "https://burnrate.website"
+      ]
+    },
+    {
+      "id": "steadyplan",
+      "name": "SteadyPlan",
+      "year": "2026",
+      "event": "BANK/RUPT fintech hackathon (20 to 22 November 2026, Cluj-Napoca)",
+      "role": "Backend, Stripe and integration lead; top committer in a team of four",
+      "summary": "Instalment plans for dental clinics. A Claude Agent SDK agent with an in-process MCP server and hard guardrails: the model never computes a number (every figure must come from a tool), banned-claim lint, schema-validated output and a self-correcting retry."
+    },
+    {
       "id": "resto",
       "name": "Resto",
       "year": "2026",
@@ -120,7 +311,7 @@
       "event": "Innovation Labs 2026 national hackathon (March 2026, Bucharest)",
       "role": "Pitcher, organiser and data researcher in a team of four",
       "result": "Participated; the team did not advance. No ranking.",
-      "summary": "A copilot-style AI agent for CAD tools (Autodesk, SolidWorks, Fusion 360, CATIA) that turns natural-language prompts or 2D sketches into parametric 3D models. User research: 44 percent of the users surveyed said they would pay a monthly subscription and 80 percent would want to try it.",
+      "summary": "A copilot-style AI agent for CAD tools (Autodesk Fusion 360, SolidWorks, CATIA) built as a LangGraph planner, coder and critic loop that reads the live model and writes Fusion 360 Python. User research: 44 percent of the users surveyed said they would pay a monthly subscription and 80 percent would want to try it.",
       "proof": [
         "https://github.com/Iustin-Epanu/CADPilot",
         "https://www.linkedin.com/posts/iustinepanu_hackathon-students-entrepreneurship-activity-7443347929773506560-edIw"
@@ -201,6 +392,64 @@
       "summary": "Resto was launched on LaunchUp in week 2 (20 to 26 July 2026).",
       "proof": [
         "https://www.launchup.club/startups/resto-1445f7"
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "id": "cassini",
+      "rank": "1st place",
+      "name": "12th CASSINI Hackathon Romania, EU Space for Peace and Resilience",
+      "org": "EU Agency for the Space Programme (EUSPA); run locally by ROTSA and Techcelerator",
+      "date": "2026-11",
+      "dates": "27 to 29 November 2026",
+      "city": "Bucharest",
+      "detail": "Phage, as co-founder, CEO and pitch lead, in a team of six. 1st of 19 pitching teams, 2,000 euros, fast track into ROTSA and Techcelerator programmes, Romania's entry at the European final.",
+      "projectId": "phage",
+      "proof": [
+        "https://business-review.eu/tech/it/team-phage-wins-first-prize-worth-e2000-with-a-technology-that-detects-errors-and-attacks-on-gnss-signals-304046"
+      ]
+    },
+    {
+      "id": "ccc-classic",
+      "rank": "9th worldwide, 3rd in Romania",
+      "name": "42nd Cloudflight Coding Contest, AI Engineer Classic",
+      "org": "Cloudflight",
+      "date": "2026-10",
+      "dates": "23 October 2026",
+      "city": "Cluj-Napoca",
+      "detail": "Team Krateo; 3rd-place prize in Cluj. AI tools were allowed, so the team pre-built a Claude Code workflow in which a coordinator agent ran three helper agents in parallel.",
+      "projectId": "ccc-classic",
+      "proof": [
+        "https://github.com/Iustin-Epanu/ccc-ai-engineer-classic"
+      ]
+    },
+    {
+      "id": "ccc-data-ai",
+      "rank": "11th worldwide, 5th in Romania",
+      "name": "42nd Cloudflight Coding Contest, AI Engineer Data/AI",
+      "org": "Cloudflight",
+      "date": "2026-10",
+      "dates": "23 October 2026",
+      "city": "Cluj-Napoca",
+      "detail": "Team The Posers, 2nd in Cluj. He was the driver: an autonomous Claude Opus autopilot cleared levels 1 to 3 in 13.5 minutes, all accepted first try, and an AlphaZero-style bot (MCTS self-play, PyTorch, ONNX) went through more than 10 model generations in one day, each promoted only after a head-to-head win.",
+      "projectId": "ccc-data-ai",
+      "proof": [
+        "https://github.com/Iustin-Epanu/ccc-ai-engineer-data-ai"
+      ]
+    },
+    {
+      "id": "hackstage",
+      "rank": "Finalist, top 21",
+      "name": "HACKSTAGE 2026",
+      "org": "HACKSTAGE",
+      "date": "2026-12",
+      "dates": "12 to 13 December 2026",
+      "city": "Bucharest",
+      "detail": "24-hour AI build. Team captain of a six-person team that coordinated its agents through waggle.",
+      "projectId": "bp-rewind",
+      "proof": [
+        "https://bp-rewind.vercel.app"
       ]
     }
   ]

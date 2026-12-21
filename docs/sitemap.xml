@@ -2,34 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://iustin-epanu.github.io/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://iustin-epanu.github.io/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://iustin-epanu.github.io/ro/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://iustin-epanu.github.io/"/>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/about/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/projects/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://iustin-epanu.github.io/projects/waggle/</loc>
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://iustin-epanu.github.io/projects/phage/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/projects/resto/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/projects/cadpilot/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/projects/resto-outreach/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/writing/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/writing/resto-pos-live-availability/</loc>
@@ -45,15 +53,15 @@
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/cv/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/faq/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://iustin-epanu.github.io/ro/</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://iustin-epanu.github.io/"/>
     <xhtml:link rel="alternate" hreflang="ro" href="https://iustin-epanu.github.io/ro/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://iustin-epanu.github.io/"/>

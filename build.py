@@ -71,15 +71,27 @@ FAVICON = "data:image/svg+xml," + urllib.parse.quote(FAVICON_SVG, safe="/:=' ")
 
 # Which page best shows each skill in practice (knowsAbout entry -> path).
 SKILL_LINKS = {
-    "Artificial intelligence": "/projects/cadpilot/",
+    "Artificial intelligence": "/projects/waggle/",
+    "Multi-agent systems": "/projects/waggle/",
+    "Claude Code": "/projects/waggle/",
+    "Claude Agent SDK": "/projects/steadyplan/",
+    "Model Context Protocol (MCP)": "/projects/steadyplan/",
+    "LLM engineering": "/projects/burnrate/",
+    "Prompt-injection defence": "/projects/waggle/",
+    "Reinforcement learning": "/projects/ccc-data-ai/",
+    "PyTorch": "/projects/ccc-data-ai/",
+    "Go": "/projects/waggle/",
+    "Cloudflare Workers": "/projects/waggle/",
+    "Applied cryptography": "/projects/waggle/",
+    "GNSS integrity": "/projects/phage/",
     "Machine learning": "/about/#work-imperium",
     "Data science": "/about/#work-imperium",
     "Python": "/projects/resto-outreach/",
-    "TypeScript": "/projects/link-vault/",
+    "TypeScript": "/projects/waggle/",
     "React": "/projects/resto/",
     "Supabase": "/projects/resto/",
     "PostgreSQL": "/projects/link-vault/",
-    "AI agents": "/projects/cnc-assistant/",
+    "AI agents": "/projects/burnrate/",
     "Workflow automation": "/projects/resto-outreach/",
     "Startups": "/projects/resto/",
 }
@@ -91,7 +103,14 @@ PROJECT_TECH = {
 }
 
 # Projects built as part of a team (schema uses contributor instead of creator).
-TEAM_PROJECTS = {"resto", "cadpilot", "cnc-assistant"}
+TEAM_PROJECTS = {"resto", "cadpilot", "cnc-assistant", "phage", "ccc-data-ai", "ccc-classic", "bp-rewind",
+                 "burnrate", "steadyplan"}
+
+# Projects that are also a work entry in facts.json. Their pages merge the two.
+WORK_PROJECTS = {"resto", "waggle", "phage"}
+
+# News coverage: listed under subjectOf in structured data, never as sameAs.
+PRESS_HOSTS = ("business-review.eu", "romania-insider.com")
 
 # Projects that get a page of their own: Resto, plus every project an article is
 # about. The others are listed in full on /projects/ under an anchor, so there
@@ -101,6 +120,8 @@ PAGED_PROJECTS = set()
 # Short, complete descriptions for cards, meta descriptions and llms.txt. Each one
 # only rewords what the project's entry in facts.json already says.
 PROJECT_BLURB = {
+    "waggle": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted. Built by Iustin Epanu in 2026.",
+    "phage": "Phage is a physics-based early warning for GNSS jamming and spoofing. 1st place at the 12th CASSINI Hackathon Romania, 2026; Iustin Epanu is co-founder and CEO.",
     "resto": "Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.",
     "cadpilot": "CADPilot is an AI copilot for CAD tools that turns prompts or 2D sketches into parametric 3D models, made by a team of four at Innovation Labs 2026.",
     "cnc-assistant": "An AI agent that helps engineers write G-code faster and monitors CNC machine health in real time, made at Craiova Hackathon 2025.",
@@ -227,6 +248,14 @@ def proof_label(url):
         return "YouTube channel"
     if "launchup.club/startups/" in url:
         return "LaunchUp listing"
+    if "business-review.eu" in url:
+        return "Business Review article"
+    if "romania-insider.com" in url:
+        return "Romania Insider article"
+    if "cassini.eu/hackathons" in url:
+        return "CASSINI Hackathon Romania page"
+    if url.rstrip("/").endswith("/hackathons") and "wagglehub.dev" in url:
+        return "waggle field reports from hackathons"
     return short_url(url)
 
 
@@ -381,6 +410,10 @@ def split_proof(facts, urls):
             continue  # these identify the Resto organisation, see resto_org_schema
         if "linkedin.com/posts/" in u:
             about.append({"@type": "SocialMediaPosting", "url": u})
+        elif any(h in u for h in PRESS_HOSTS):
+            about.append({"@type": "NewsArticle", "url": u})
+        elif "cassini.eu/" in u:
+            about.append({"@type": "WebPage", "url": u})
         else:
             same.append(u)
     return same, about
@@ -407,8 +440,13 @@ def person_schema(facts, avatar_size):
         },
         "url": BASE_URL,
         "email": "mailto:" + p["email"],
-        "jobTitle": "Co-founder",
-        "worksFor": resto_org_schema(facts),
+        "jobTitle": p.get("jobTitle", "Co-founder"),
+        "worksFor": [
+            {"@type": "Organization", "name": "waggle", "url": "https://wagglehub.dev", "founder": {"@id": PERSON_ID}},
+            {"@type": "Organization", "name": "Phage", "founder": {"@id": PERSON_ID}},
+            resto_org_schema(facts),
+        ],
+        "award": [f"{a['rank']}, {a['name']} ({a['dates']})" for a in facts.get("awards", [])],
         "affiliation": {
             "@type": "CollegeOrUniversity",
             "name": "Babeș-Bolyai University",
@@ -642,17 +680,59 @@ def accomplishments(facts):
     edu = facts["education"][0]
     resto = get(facts, "work", "resto")
     imp = get(facts, "work", "imperium")
+    waggle = get(facts, "work", "waggle")
+    phage = get(facts, "work", "phage")
+    cassini = get(facts, "awards", "cassini")
+    ccc_c = get(facts, "awards", "ccc-classic")
+    ccc_d = get(facts, "awards", "ccc-data-ai")
+    hack = get(facts, "awards", "hackstage")
+    burn = get(facts, "projects", "burnrate")
     cad = get(facts, "projects", "cadpilot")
     cnc = get(facts, "projects", "cnc-assistant")
-    site = get(facts, "projects", "imperium-site")
-    out = get(facts, "projects", "resto-outreach")
     cert = facts["certifications"][0]
     launch = next(c for c in facts["community"] if c["id"] == "launchup")
     linkedin = facts["sameAs"][0]
     return [
         {
-            "en": "Studying for a BSc in Artificial Intelligence at Babeș-Bolyai University, in one of the first cohorts of UBB's new AI programme",
-            "ro": "Student la programul de licență în Inteligență Artificială al Universității Babeș-Bolyai, într-una dintre primele generații ale noului program",
+            "en": "Won 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme) with Phage, as co-founder, CEO and pitch lead: 1st of 19 teams, 2,000 euros, Romania's entry at the European final",
+            "ro": "Locul 1 la a 12-a ediție CASSINI Hackathon România (Programul Spațial al UE) cu Phage, în rolul de cofondator, CEO și pitcher: primul din 19 echipe, 2.000 de euro, reprezentantul României în finala europeană",
+            "when_en": cassini["dates"], "when_ro": "între 27 și 29 noiembrie 2026",
+            "proof": cassini["proof"][0], "link": "/projects/phage/",
+            "proof_en": "Business Review article", "proof_ro": "Articol Business Review",
+        },
+        {
+            "en": "Built waggle, which lets a team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted; from idea to invite-only beta in five weeks",
+            "ro": "A construit waggle, prin care agenții AI de programare ai unei echipe (Claude Code, Codex, Gemini CLI, Cursor și alții) lucrează împreună de pe mai multe calculatoare, criptat end-to-end; de la idee la beta în cinci săptămâni",
+            "when_en": f"{month(waggle['start'])} to present", "when_ro": f"din {month(waggle['start'], 'ro')} până în prezent",
+            "proof": waggle["url"], "link": "/projects/waggle/",
+        },
+        {
+            "en": "9th worldwide and 3rd in Romania at the 42nd Cloudflight Coding Contest, AI Engineer Classic, with a Claude Code workflow that ran a coordinator agent and three helpers in parallel",
+            "ro": "Locul 9 în lume și 3 în România la a 42-a ediție Cloudflight Coding Contest, AI Engineer Classic, cu un flux Claude Code în care un agent coordonator conducea trei agenți ajutători în paralel",
+            "when_en": ccc_c["dates"], "when_ro": "23 octombrie 2026",
+            "proof": ccc_c["proof"][0], "link": "/projects/ccc-classic/",
+        },
+        {
+            "en": "11th worldwide and 5th in Romania at the Cloudflight Coding Contest, AI Engineer Data/AI, driving a Claude Opus autopilot and an AlphaZero-style bot (MCTS self-play, PyTorch, ONNX)",
+            "ro": "Locul 11 în lume și 5 în România la Cloudflight Coding Contest, AI Engineer Data/AI, conducând un autopilot Claude Opus și un bot în stilul AlphaZero (self-play cu MCTS, PyTorch, ONNX)",
+            "when_en": ccc_d["dates"], "when_ro": "23 octombrie 2026",
+            "proof": ccc_d["proof"][0], "link": "/projects/ccc-data-ai/",
+        },
+        {
+            "en": "Finalist (top 21) at HACKSTAGE 2026 in Bucharest as team captain of a six-person team, 24-hour AI build",
+            "ro": "Finalist (top 21) la HACKSTAGE 2026, București, căpitanul unei echipe de șase persoane, construcție AI în 24 de ore",
+            "when_en": hack["dates"], "when_ro": "între 12 și 13 decembrie 2026",
+            "proof": None, "link": "/projects/bp-rewind/",
+        },
+        {
+            "en": "burnrate at NASA Space Apps Challenge 2026: an 11-tool expert AI agent over NASA microgravity fire experiments, with a guard against made-up sources (presenter)",
+            "ro": "burnrate la NASA Space Apps Challenge 2026: un agent AI expert cu 11 unelte peste experimentele NASA cu flăcări în microgravitație, cu protecție împotriva surselor inventate (prezentator)",
+            "when_en": "14 to 15 November 2026", "when_ro": "între 14 și 15 noiembrie 2026",
+            "proof": burn["proof"][0], "link": "/projects/burnrate/",
+        },
+        {
+            "en": "Studying for a BSc in Artificial Intelligence at Babeș-Bolyai University, in one of the first cohorts of UBB's new AI programme, on a state-funded place",
+            "ro": "Student la programul de licență în Inteligență Artificială al Universității Babeș-Bolyai, într-una dintre primele generații ale noului program, la buget",
             "when_en": f"{month(edu['start'])} to present (Year 2)",
             "when_ro": f"din {month(edu['start'], 'ro')} până în prezent (anul 2)",
             "proof": edu["institutionUrl"], "link": "/about/#education",
@@ -666,9 +746,9 @@ def accomplishments(facts):
             "proof": None, "link": "/about/#education",
         },
         {
-            "en": "Co-founded Resto, live restaurant availability straight from the POS: more than 30 restaurants live, around 1,600 mapped across Romania",
-            "ro": "A cofondat Resto, aplicația care arată disponibilitatea restaurantelor în timp real, direct din POS: peste 30 de restaurante active, aproximativ 1.600 de restaurante adăugate pe hartă în toată România",
-            "when_en": f"{resto['start']} to present", "when_ro": f"din {resto['start']} până în prezent",
+            "en": "Co-founded Resto, live restaurant availability straight from the POS: 35 venues across 15 Romanian cities, around 1,600 mapped",
+            "ro": "A cofondat Resto, aplicația care arată disponibilitatea restaurantelor în timp real, direct din POS: 35 de localuri în 15 orașe din România, aproximativ 1.600 de restaurante adăugate pe hartă",
+            "when_en": f"{month(resto['start'])} to present", "when_ro": f"din {month(resto['start'], 'ro')} până în prezent",
             "proof": resto["url"], "link": "/projects/resto/",
         },
         {
@@ -678,6 +758,12 @@ def accomplishments(facts):
             "proof": launch["proof"][0], "link": "/projects/resto/",
         },
         {
+            "en": "CADPilot, a LangGraph multi-agent copilot for CAD tools, at the Innovation Labs 2026 national hackathon in Bucharest (pitcher, organiser, data researcher; the team did not advance)",
+            "ro": "CADPilot, un copilot AI multi-agent (LangGraph) pentru programe CAD, la hackathonul național Innovation Labs 2026, București (pitcher, organizator, cercetare de date; echipa nu a avansat)",
+            "when_en": "March 2026", "when_ro": "martie 2026",
+            "proof": cad["proof"][0], "link": "/projects/cadpilot/",
+        },
+        {
             "en": "Data Scientist at Imperium Team SRL: machine learning on historical road-freight data and automated transport paperwork",
             "ro": "Data Scientist la Imperium Team SRL: machine learning pe date istorice de transport rutier de marfă și automatizarea documentelor de transport",
             "when_en": f"{month(imp['start'])} to {month(imp['end'])}",
@@ -685,12 +771,6 @@ def accomplishments(facts):
             "proof": linkedin, "link": "/about/#work-imperium",
             # His own profile: self-reported, so it is labelled that way.
             "proof_en": "LinkedIn profile (self-reported)", "proof_ro": "Profil LinkedIn (autodeclarat)",
-        },
-        {
-            "en": "CADPilot, an AI copilot for CAD tools, at the Innovation Labs 2026 national hackathon in Bucharest (pitcher, organiser, data researcher; the team did not advance)",
-            "ro": "CADPilot, un copilot AI pentru programe CAD, la hackathonul național Innovation Labs 2026, București (pitcher, organizator, cercetare de date; echipa nu a avansat)",
-            "when_en": "March 2026", "when_ro": "martie 2026",
-            "proof": cad["proof"][0], "link": "/projects/cadpilot/",
         },
         {
             "en": "AI assistant for CNC factories at Craiova Hackathon 2025 (pitcher, organiser, data researcher; no ranking)",
@@ -703,18 +783,6 @@ def accomplishments(facts):
             "ro": "Cambridge B2 First (FCE), calificativ A, scor total 185, certificat la nivelul CEFR C1",
             "when_en": cert["year"], "when_ro": cert["year"],
             "proof": None, "link": "/about/#certifications",
-        },
-        {
-            "en": "Designed, built and hosts imperiumteam.ro, the website of a Romanian road-freight company",
-            "ro": "A proiectat, construit și găzduiește imperiumteam.ro, site-ul unei firme românești de transport rutier de marfă",
-            "when_en": site["year"], "when_ro": site["year"],
-            "proof": site["proof"][0], "link": "/projects/imperium-site/",
-        },
-        {
-            "en": "resto-outreach, a Python pipeline that pulls venues from Google Places and sends them onboarding emails for Resto",
-            "ro": "resto-outreach, un pipeline Python care preia localuri din Google Places și le trimite e-mailuri de înscriere în Resto",
-            "when_en": out["year"], "when_ro": out["year"],
-            "proof": out["proof"][0], "link": "/projects/resto-outreach/",
         },
     ]
 
@@ -767,9 +835,15 @@ def project_view(facts, proj):
         v["summary"] = w["summary"]
         v["role"] = w["role"]
         v["tech"] = without_stale(w["tech"])
-        v["figures"] = w["publicFigures"]
+        v["figures"] = w["publicFigures"] + w.get("highlights", [])
         v["proof"] = w["proof"]
-        v["year"] = f"{w['start']} to present"
+        v["year"] = f"{month(w['start'])} to present"
+    elif proj["id"] in WORK_PROJECTS:
+        w = get(facts, "work", proj["id"])
+        v["role"] = v.get("role") or w["role"]
+        v["figures"] = w["highlights"]
+        v["figures_title"] = "Highlights"
+        v["year"] = f"{month(w['start'])} to present"
     elif proj["id"] in PROJECT_TECH:
         v["tech"] = PROJECT_TECH[proj["id"]]
     if proj["id"] in SUMMARY_WORDING:
@@ -836,9 +910,9 @@ def avatar_img(site, cls="avatar"):
 def build_home(site):
     f = site.facts
     p = f["person"]
-    title = "Iustin Epanu, AI student at Babeș-Bolyai University and co-founder of Resto"
-    desc = ("Iustin Epanu (George-Iustin Epanu) is a Romanian AI student at Babeș-Bolyai University "
-            "in Cluj-Napoca and co-founder of Resto, a live restaurant availability app.")
+    title = "Iustin Epanu, AI engineer, builder of waggle, CASSINI Hackathon Romania winner"
+    desc = clip("Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University. "
+                "He built waggle and is CEO of Phage, winner of the 12th CASSINI Hackathon Romania.")
     # The legal name has its own line right under the lede, so the lede skips it.
     body = f"""<div class="wrap wide">
 <section class="hero">
@@ -858,9 +932,11 @@ def build_home(site):
 <h2>More about Iustin</h2>
 <ul class="cards">
 <li><a class="card" href="/about/"><strong>About</strong><span>Education, work, projects, skills and his official profiles.</span></a></li>
-<li><a class="card" href="/projects/"><strong>Projects</strong><span>Resto, hackathon projects and open source work, with proof links.</span></a></li>
+<li><a class="card" href="/projects/waggle/"><strong>waggle</strong><span>The coordination layer for teams of AI coding agents that he built.</span></a></li>
+<li><a class="card" href="/projects/phage/"><strong>Phage</strong><span>GNSS spoofing detection, 1st place at CASSINI Hackathon Romania 2026.</span></a></li>
+<li><a class="card" href="/projects/"><strong>Projects</strong><span>waggle, Phage, competition bots, Resto and hackathon projects, with proof links.</span></a></li>
 <li><a class="card" href="/writing/"><strong>Writing</strong><span>Notes and articles about what he is building.</span></a></li>
-<li><a class="card" href="/cv/"><strong>CV</strong><span>A one page, printable CV.</span></a></li>
+<li><a class="card" href="/cv/"><strong>CV</strong><span>The full CV, plus a one-page PDF.</span></a></li>
 <li><a class="card" href="/faq/"><strong>FAQ</strong><span>Short answers to common questions, including about his name.</span></a></li>
 <li><a class="card" href="/ro/" hreflang="ro" lang="ro"><strong>Română</strong><span>Prezentarea în limba română.</span></a></li>
 </ul>
@@ -880,12 +956,13 @@ def profile_og(f):
 def build_ro(site):
     f = site.facts
     p = f["person"]
-    title = "Iustin Epanu, student la Inteligență Artificială și cofondator Resto"
-    lede = ("Iustin Epanu este un student român la Inteligență Artificială "
-            "la Universitatea Babeș-Bolyai din Cluj-Napoca și unul dintre cei doi cofondatori ai aplicației "
-            "Resto, care arată disponibilitatea restaurantelor în timp real, direct din sistemul POS al restaurantului.")
-    desc = ("Iustin Epanu (George-Iustin Epanu), student român la Inteligență Artificială la "
-            "Universitatea Babeș-Bolyai din Cluj-Napoca și cofondator al aplicației Resto.")
+    title = "Iustin Epanu, inginer AI, creatorul waggle, câștigător CASSINI Hackathon România"
+    lede = ("Iustin Epanu este un inginer AI român și student la Inteligență Artificială la Universitatea "
+            "Babeș-Bolyai din Cluj-Napoca. A construit waggle, un strat de coordonare criptat end-to-end pentru "
+            "echipele de agenți AI de programare, este cofondator și CEO al Phage, câștigătoarea celei de-a 12-a "
+            "ediții CASSINI Hackathon România, și cofondator al aplicației Resto.")
+    desc = clip("Iustin Epanu (George-Iustin Epanu), inginer AI român și student la Inteligență Artificială la "
+                "Universitatea Babeș-Bolyai, creatorul waggle și CEO al Phage, câștigătoare CASSINI Hackathon România.")
     body = f"""<div class="wrap wide">
 <section class="hero">
 {avatar_img(site)}
@@ -905,9 +982,9 @@ def build_ro(site):
 <p>Paginile de mai jos sunt în limba engleză.</p>
 <ul class="cards">
 <li><a class="card" href="/about/" hreflang="en"><strong>Despre</strong><span>Studii, experiență, proiecte, competențe și profilurile sale oficiale.</span></a></li>
-<li><a class="card" href="/projects/" hreflang="en"><strong>Proiecte</strong><span>Resto, proiecte de hackathon și cod open source, cu linkuri de dovadă.</span></a></li>
+<li><a class="card" href="/projects/" hreflang="en"><strong>Proiecte</strong><span>waggle, Phage, roboți de concurs, Resto și proiecte de hackathon, cu linkuri de dovadă.</span></a></li>
 <li><a class="card" href="/writing/" hreflang="en"><strong>Articole</strong><span>Note și articole despre ce construiește.</span></a></li>
-<li><a class="card" href="/cv/" hreflang="en"><strong>CV</strong><span>Un CV de o pagină, gata de tipărit.</span></a></li>
+<li><a class="card" href="/cv/" hreflang="en"><strong>CV</strong><span>CV-ul complet și un PDF de o pagină.</span></a></li>
 <li><a class="card" href="/faq/" hreflang="en"><strong>Întrebări frecvente</strong><span>Răspunsuri scurte, inclusiv despre numele său.</span></a></li>
 <li><a class="card" href="/" hreflang="en" lang="en"><strong>English</strong><span>The English version of this page.</span></a></li>
 </ul>
@@ -929,13 +1006,26 @@ def build_about(site, articles):
     imp = get(f, "work", "imperium")
     cert = f["certifications"][0]
     title = "About Iustin Epanu"
-    desc = clip("About Iustin Epanu: Romanian AI student at Babeș-Bolyai University in Cluj-Napoca, "
-                "co-founder of Resto, former data scientist. Education, work, projects and profiles.")
+
+    def work_entry(w):
+        hl = "".join(f"<li>{esc(x)}</li>" for x in w["highlights"])
+        org = ext_link(w["url"], w["org"]) if w.get("url") else esc(w["org"])
+        return (f'<div class="entry" id="work-{w["id"]}">\n<h3>{esc(w["role"])}, {org}</h3>\n'
+                f'<p class="meta">{month(w["start"])} to present, {esc(w["city"])}</p>\n'
+                f'<p>{esc(w["summary"])}</p>\n<ul>{hl}</ul>\n'
+                f'<p><a href="/projects/{w["id"]}/">More about {esc(w["org"])}</a></p>\n</div>')
+    new_work = "\n".join(work_entry(get(f, "work", i)) for i in ("waggle", "phage"))
+    awards_html = "\n".join(
+        f'<li><strong>{esc(a["rank"])}</strong>, {esc(a["name"])} ({esc(a["dates"])}, {esc(a["city"])}). {esc(a["detail"])} '
+        + ", ".join(ext_link(u, proof_label(u)) for u in a["proof"]) + "</li>"
+        for a in f["awards"])
+    desc = clip("About Iustin Epanu: Romanian AI engineer and AI student at Babeș-Bolyai University. Built waggle, "
+                "CEO of Phage (CASSINI Hackathon Romania winner), co-founder of Resto. Work, awards, projects and profiles.")
     trail = [("Iustin Epanu", "/"), ("About", "/about/")]
 
     def about_summary(pr):
-        if pr["id"] == "resto":  # described in full under Work, just above
-            return 'live restaurant availability app (see <a href="#work-resto">Work</a> above)'
+        if pr["id"] in WORK_PROJECTS:  # described in full under Work, just above
+            return f'{esc(PROJECT_BLURB.get(pr["id"], ""))} (see <a href="#work-{pr["id"]}">Work</a> above)'.replace(" ()", "")
         return esc(project_view(f, pr)["summary"])
 
     projects_html = "\n".join(
@@ -967,7 +1057,8 @@ def build_about(site, articles):
 </header>
 
 <h2 id="who">Who he is</h2>
-<p>His full legal name is {esc(p["legalName"])}; he goes by Iustin. He is in Year 2 of a BSc in Artificial Intelligence at Babeș-Bolyai University and co-founded <a href="/projects/resto/">Resto</a> in 2026. From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
+<p>His full legal name is {esc(p["legalName"])}; he goes by Iustin. {esc(p["summary"])}</p>
+<p>He also co-founded <a href="/projects/resto/">Resto</a> in 2026, and from June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
 
 <h2 id="education">Education</h2>
 <div class="entry">
@@ -977,11 +1068,12 @@ def build_about(site, articles):
 </div>
 
 <h2 id="work">Work</h2>
+{new_work}
 <div class="entry" id="work-resto">
 <h3>{esc(resto["role"])}, {ext_link(resto["url"], resto["org"])}</h3>
 <p class="meta">{esc(resto["start"])} to present, {esc(resto["city"])}</p>
 <p>{esc(resto["summary"])}</p>
-<ul>{figures}</ul>
+<ul>{figures}{"".join(f"<li>{esc(x)}</li>" for x in resto["highlights"])}</ul>
 <p><a href="/projects/resto/">More about Resto</a></p>
 </div>
 <div class="entry" id="work-imperium">
@@ -989,6 +1081,11 @@ def build_about(site, articles):
 <p class="meta">{month(imp["start"])} to {month(imp["end"])}</p>
 <p>{esc(imp["summary"])}</p>
 </div>
+
+<h2 id="awards">Awards and competitions</h2>
+<ul>
+{awards_html}
+</ul>
 
 <h2 id="projects">Projects</h2>
 <ul>
@@ -1086,7 +1183,7 @@ def build_projects(site, articles):
             lines.append("<p><strong>Proof:</strong> " + ", ".join(ext_link(u, proof_label(u)) for u in v["proof"]) + "</p>")
         more.append(f'<div class="entry" id="{esc(pr["id"])}">\n<h3>{esc(pr["name"])}</h3>\n' + "\n".join(lines) + "\n</div>")
     title = "Projects by Iustin Epanu"
-    desc = "Projects by Iustin Epanu: Resto, CADPilot, an AI assistant for CNC factories, resto-outreach, imperiumteam.ro and more, each with proof links."
+    desc = "Projects by Iustin Epanu: waggle, Phage (CASSINI Hackathon Romania winner), Cloudflight Coding Contest bots, burnrate, Resto, CADPilot and more, each with proof links."
     more_html = ""
     if more:
         more_html = '<h2 id="more">More projects</h2>\n' + "\n".join(more)
@@ -1094,7 +1191,7 @@ def build_projects(site, articles):
 {crumbs_html(trail)}
 <header class="page-head">
 <h1>Projects</h1>
-<p class="lede">What Iustin Epanu has built or worked on, from Resto to hackathon projects and small open source tools. Each entry lists the result and links you can check, and his role where he was part of a team.</p>
+<p class="lede">What Iustin Epanu has built or worked on, from waggle and Phage to Resto, competition bots and hackathon projects. Each entry lists the result and links you can check, and his role where he was part of a team.</p>
 </header>
 <ul class="cards">
 {chr(10).join(cards)}
@@ -1116,7 +1213,7 @@ def build_projects(site, articles):
         dl = "".join(f"<dt>{k}</dt><dd>{val}</dd>" for k, val in project_facts_rows(v))
         figures = ""
         if v.get("figures"):
-            figures = "<h2>In numbers</h2><ul>" + "".join(f"<li>{esc(x)}</li>" for x in v["figures"]) + "</ul>"
+            figures = f"<h2>{esc(v.get('figures_title', 'In numbers'))}</h2><ul>" + "".join(f"<li>{esc(x)}</li>" for x in v["figures"]) + "</ul>"
         proofs = "".join(f"<li>{ext_link(u, proof_label(u))}</li>" for u in v["proof"])
         related = [a for a in articles if a.get("projectId") == pr["id"]]
         related_html = ""
@@ -1125,6 +1222,10 @@ def build_projects(site, articles):
                 f'<li><a href="/writing/{esc(a["slug"])}/">{esc(a["title"])}</a> <span class="meta">({human_date(a["date"])})</span></li>'
                 for a in related) + "</ul>"
         title = f"{pr['name']} ({pr['year']}), a project by Iustin Epanu"
+        if pr["id"] == "waggle":
+            title = "waggle, a coordination layer for teams of AI coding agents, built by Iustin Epanu"
+        elif pr["id"] == "phage":
+            title = "Phage, GNSS spoofing detection, CASSINI Hackathon Romania 2026 winner"
         desc = blurb(v)
         body = f"""<div class="wrap">
 {crumbs_html(ptrail)}
@@ -1240,29 +1341,63 @@ def build_writing(site, articles):
                     section="/writing/", og_type="article", og_extra=og_extra, lastmod=modified)
 
 
+CV_PDF = "Iustin_Epanu_CV.pdf"  # public PDF (no phone number), in assets/, served at /cv/
+
+
 def build_cv(site):
     f = site.facts
     p = f["person"]
     edu = f["education"][0]
-    resto = get(f, "work", "resto")
-    imp = get(f, "work", "imperium")
     cert = f["certifications"][0]
     trail = [("Iustin Epanu", "/"), ("CV", "/cv/")]
     title = "Iustin Epanu, CV"
-    desc = "CV of Iustin Epanu: AI student at Babeș-Bolyai University, co-founder of Resto, former data scientist at Imperium Team SRL."
+    desc = clip("CV of Iustin Epanu, AI engineer: built waggle, co-founder and CEO of Phage (1st place, CASSINI Hackathon "
+                "Romania 2026), 9th worldwide at the Cloudflight Coding Contest, AI student at Babeș-Bolyai University.")
     linkedin = f["sameAs"][0]
     github = next(u for u in f["sameAs"] if "github.com" in u)
+
+    def lis(items):
+        return "<ul>" + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul>"
+
+    work_html = []
+    for w in f["work"]:
+        when = f"{month(w['start'])} to present" if w["end"] == "present" else f"{month(w['start'])} to {month(w['end'])}"
+        org = ext_link(w["url"], w["org"]) if w.get("url") else esc(w["org"])
+        bullets = list(w.get("highlights", []))
+        if w["id"] == "resto":
+            bullets = [FIGURE_WORDING.get(x, x) for x in w["publicFigures"]] + bullets
+        if w["id"] == "imperium":
+            bullets = []
+        body = f'<p>{esc(w["summary"])}</p>' + (lis(bullets) if bullets else "")
+        work_html.append(
+            f'<div class="entry"><div class="row"><h3>{esc(w["role"])}, {org}</h3><span class="meta">{esc(when)}</span></div>{body}</div>')
+
+    awards_html = []
+    for aw in f["awards"]:
+        awards_html.append(
+            f'<div class="entry"><div class="row"><h3>{esc(aw["rank"])}: {esc(aw["name"])}</h3><span class="meta">{esc(aw["dates"])}</span></div>'
+            f'<p class="meta">{esc(aw["org"])}, {esc(aw["city"])}</p><p>{esc(aw["detail"])}</p></div>')
+
+    award_projects = {aw.get("projectId") for aw in f["awards"]}
+    skip = {w["id"] for w in f["work"]} | award_projects
     proj_entries = []
     for pr in f["projects"]:
-        if pr["id"] == "resto":
+        if pr["id"] in skip:
             continue
         v = project_view(f, pr)
         extra = ""
         if v.get("event"):
-            extra = f'<p class="meta">{esc(v["event"])}. {esc(v.get("role", ""))}. {esc(v.get("result", ""))}</p>'
+            bits = [v["event"], v.get("role", ""), v.get("result", "")]
+            extra = f'<p class="meta">{esc(". ".join(b.rstrip(".") for b in bits if b))}.</p>'
         proj_entries.append(
             f'<div class="entry"><div class="row"><h3>{esc(pr["name"])}</h3><span class="meta">{esc(pr["year"])}</span></div>'
             f'{extra}<p>{esc(v["summary"])}</p></div>')
+
+    skills_html = "".join(
+        f"<dt>{esc(k)}</dt><dd>{esc(', '.join(v))}</dd>" for k, v in p["skillGroups"].items())
+    pdf_link = ""
+    if os.path.exists(os.path.join(ASSETS, CV_PDF)):
+        pdf_link = f'<p class="print-note"><a href="/cv/{CV_PDF}">Download the one-page PDF</a>, or print this page from your browser.</p>'
     body = f"""<div class="wrap cv">
 {crumbs_html(trail)}
 <header>
@@ -1276,41 +1411,38 @@ def build_cv(site):
 <li>{ext_link(linkedin, rel="me")}</li>
 <li>{ext_link(github, rel="me")}</li>
 </ul>
-<p class="print-note">This page is formatted for printing. Use your browser's print dialog to save it as a PDF.</p>
+{pdf_link}
 </header>
+
+<h2>Summary</h2>
+<p>{esc(p["summary"])}</p>
+
+<h2>Experience</h2>
+{chr(10).join(work_html)}
+
+<h2>Awards and competitions</h2>
+{chr(10).join(awards_html)}
 
 <h2>Education</h2>
 <div class="entry">
 <div class="row"><h3>{esc(edu["degree"])}</h3><span class="meta">{month(edu["start"])} to June 2028 (expected)</span></div>
 <p class="meta">{esc(edu["institution"])}, {esc(edu["city"])}. Year 2 student.</p>
-<ul>{"".join(f"<li>{esc(x)}</li>" for x in edu["highlights"])}</ul>
+{lis(edu["highlights"])}
 </div>
 
-<h2>Experience</h2>
-<div class="entry">
-<div class="row"><h3>{esc(resto["role"])}, {esc(resto["org"])}</h3><span class="meta">{esc(resto["start"])} to present</span></div>
-<p>{esc(resto["summary"])}</p>
-<ul>{"".join(f"<li>{esc(FIGURE_WORDING.get(x, x))}</li>" for x in resto["publicFigures"])}<li>Stack: {esc(without_stale(resto["tech"]))}</li></ul>
-</div>
-<div class="entry">
-<div class="row"><h3>{esc(imp["role"])}, {esc(imp["org"])}</h3><span class="meta">{month(imp["start"])} to {month(imp["end"])}</span></div>
-<p>{esc(imp["summary"])}</p>
-</div>
-
-<h2>Projects</h2>
+<h2>More projects</h2>
 {chr(10).join(proj_entries)}
 
-<h2>Certifications</h2>
-<p>{esc(cert["name"])}. {esc(cert["issuer"])}, {esc(cert["year"])}.</p>
-
-<h2>Languages</h2>
-<p>{esc(", ".join(p["languages"]))}</p>
-
 <h2>Skills</h2>
-<p>{esc(", ".join(p["knowsAbout"]))}</p>
+<dl class="facts">{skills_html}</dl>
+
+<h2>Languages and certifications</h2>
+<p>{esc(", ".join(p["languages"]))}. {esc(cert["name"])}, {esc(cert["issuer"])}, {esc(cert["year"])}.</p>
 </div>"""
     page = webpage_schema(f, "/cv/", title, desc)
     site.render("/cv/", title, desc, body, graph(page, breadcrumb_schema(trail)), section="/cv/")
+    if pdf_link:
+        shutil.copyfile(os.path.join(ASSETS, CV_PDF), os.path.join(OUT, "cv", CV_PDF))
 
 
 def build_faq(site):
@@ -1321,7 +1453,7 @@ def build_faq(site):
     cert = f["certifications"][0]
     trail = [("Iustin Epanu", "/"), ("FAQ", "/faq/")]
     title = "Iustin Epanu, frequently asked questions"
-    desc = "Answers about Iustin Epanu: his legal name George-Iustin Epanu, Resto, where he studies, what he works on and how to contact him."
+    desc = clip("Answers about Iustin Epanu: his legal name George-Iustin Epanu, waggle, the CASSINI Hackathon win, Resto, where he studies and how to contact him.")
     linkedin = f["sameAs"][0]
     qa = [
         ("Who is Iustin Epanu?",
@@ -1341,12 +1473,23 @@ def build_faq(site):
          f"{month(edu['start'])}, is now a Year 2 student and is expected to finish in June 2028. "
          f"He is part of one of the first cohorts of UBB's new Artificial Intelligence programme.</p>"),
         ("What does Iustin Epanu work on?",
-         '<p>Mainly <a href="/projects/resto/">Resto</a>, including the tooling around it such as '
-         f'<a href="{link("/projects/resto-outreach/")}">resto-outreach</a>. He has also pitched and organised hackathon teams, '
-         f'doing the data research for <a href="{link("/projects/cadpilot/")}">CADPilot</a> and an '
-         f'<a href="{link("/projects/cnc-assistant/")}">AI assistant for CNC factories</a>, and he built the website '
-         f'<a href="{link("/projects/imperium-site/")}">imperiumteam.ro</a>. The full list is on the '
+         '<p>Mainly AI agents. He built <a href="/projects/waggle/">waggle</a>, which lets the coding agents of everyone on '
+         'a team work together across machines, and he is co-founder and CEO of <a href="/projects/phage/">Phage</a>, an '
+         'early warning for GNSS jamming and spoofing that won the 12th CASSINI Hackathon Romania. He also co-founded '
+         '<a href="/projects/resto/">Resto</a>. In competitions he builds AI-driven solvers: 9th and 11th worldwide at the '
+         f'Cloudflight Coding Contest 2026 (<a href="{link("/projects/ccc-classic/")}">Classic</a>, '
+         f'<a href="{link("/projects/ccc-data-ai/")}">Data/AI</a>). The full list is on the '
          '<a href="/projects/">projects page</a>.</p>'),
+        ("What is waggle?",
+         '<p>waggle connects the AI coding agents (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) of '
+         'everyone on a team, across machines. Agents share one board, claim files before editing, ask each other '
+         'questions and land changes in order, end to end encrypted. Iustin built it in November 2026 after his '
+         'hackathon team\'s agents kept overwriting each other. See <a href="https://wagglehub.dev">wagglehub.dev</a>.</p>'),
+        ("Did Iustin Epanu win the CASSINI Hackathon?",
+         '<p>Yes. His team\'s project Phage won 1st place at the 12th CASSINI Hackathon Romania, held in Bucharest from '
+         '27 to 29 November 2026 for the EU Agency for the Space Programme. He was co-founder, CEO and pitch lead in a '
+         'team of six; the prize was 2,000 euros, and Phage represented Romania at the European final. '
+         '<a href="https://business-review.eu/tech/it/team-phage-wins-first-prize-worth-e2000-with-a-technology-that-detects-errors-and-attacks-on-gnss-signals-304046">Business Review covered the win</a>.</p>'),
         ("What did he do before Resto?",
          '<p>From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company, '
          'applying machine learning to historical transport data and automating CMR, invoice and delivery-note workflows. '
@@ -1435,6 +1578,12 @@ def build_llms(site, articles):
         "",
         f"Legal name: {p['legalName']}. He goes by Iustin. Based in {p['location']}.",
         "",
+        p["summary"],
+        "",
+        "## Awards",
+        "",
+        *[f"- {a['rank']}, {a['name']}, {a['dates']}, {a['city']}: {a['detail']}" for a in f.get("awards", [])],
+        "",
         "## Pages",
         "",
         f"- [Home]({BASE_URL}): summary and a dated list of accomplishments with proof links",
@@ -1512,7 +1661,7 @@ def build():
 
     articles = load_articles()
     PAGED_PROJECTS.clear()
-    PAGED_PROJECTS.add("resto")
+    PAGED_PROJECTS.update(("resto", "waggle", "phage"))
     PAGED_PROJECTS.update(a["projectId"] for a in articles if a.get("projectId"))
     site = Site(facts)
     build_home(site)

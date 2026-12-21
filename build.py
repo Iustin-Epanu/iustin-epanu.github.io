@@ -444,7 +444,6 @@ def person_schema(facts, avatar_size):
         "worksFor": [
             {"@type": "Organization", "name": "waggle", "url": "https://wagglehub.dev", "founder": {"@id": PERSON_ID}},
             {"@type": "Organization", "name": "Phage", "founder": {"@id": PERSON_ID}},
-            resto_org_schema(facts),
         ],
         "award": [f"{a['rank']}, {a['name']} ({a['dates']})" for a in facts.get("awards", [])],
         "affiliation": {
@@ -701,8 +700,8 @@ def accomplishments(facts):
             "proof_en": "Business Review article", "proof_ro": "Articol Business Review",
         },
         {
-            "en": "Built waggle, which lets a team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted; from idea to invite-only beta in five weeks",
-            "ro": "A construit waggle, prin care agenții AI de programare ai unei echipe (Claude Code, Codex, Gemini CLI, Cursor și alții) lucrează împreună de pe mai multe calculatoare, criptat end-to-end; de la idee la beta în cinci săptămâni",
+            "en": "Built waggle, which lets a team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and more) work together across machines, end to end encrypted",
+            "ro": "A construit waggle, prin care agenții AI de programare ai unei echipe (Claude Code, Codex, Gemini CLI, Cursor și alții) lucrează împreună de pe mai multe calculatoare, criptat end-to-end",
             "when_en": f"{month(waggle['start'])} to present", "when_ro": f"din {month(waggle['start'], 'ro')} până în prezent",
             "proof": waggle["url"], "link": "/projects/waggle/",
         },
@@ -746,9 +745,9 @@ def accomplishments(facts):
             "proof": None, "link": "/about/#education",
         },
         {
-            "en": "Co-founded Resto, live restaurant availability straight from the POS: 35 venues across 15 Romanian cities, around 1,600 mapped",
-            "ro": "A cofondat Resto, aplicația care arată disponibilitatea restaurantelor în timp real, direct din POS: 35 de localuri în 15 orașe din România, aproximativ 1.600 de restaurante adăugate pe hartă",
-            "when_en": f"{month(resto['start'])} to present", "when_ro": f"din {month(resto['start'], 'ro')} până în prezent",
+            "en": "Co-founded Resto, live restaurant availability straight from the POS: 35 venues across 15 Romanian cities, around 1,600 mapped (stopped in December 2026)",
+            "ro": "A cofondat Resto, aplicația care arăta disponibilitatea restaurantelor în timp real, direct din POS: 35 de localuri în 15 orașe din România, aproximativ 1.600 de restaurante adăugate pe hartă (oprită în decembrie 2026)",
+            "when_en": f"{month(resto['start'])} to {month(resto['end'])}", "when_ro": f"din {month(resto['start'], 'ro')} până în {month(resto['end'], 'ro')}",
             "proof": resto["url"], "link": "/projects/resto/",
         },
         {
@@ -837,13 +836,13 @@ def project_view(facts, proj):
         v["tech"] = without_stale(w["tech"])
         v["figures"] = w["publicFigures"] + w.get("highlights", [])
         v["proof"] = w["proof"]
-        v["year"] = f"{month(w['start'])} to present"
+        v["year"] = f"{month(w['start'])} to {month(w['end'])}" if w["end"] != "present" else f"{month(w['start'])} to present"
     elif proj["id"] in WORK_PROJECTS:
         w = get(facts, "work", proj["id"])
         v["role"] = v.get("role") or w["role"]
         v["figures"] = w["highlights"]
         v["figures_title"] = "Highlights"
-        v["year"] = f"{month(w['start'])} to present"
+        v["year"] = f"{month(w['start'])} to {month(w['end'])}" if w["end"] != "present" else f"{month(w['start'])} to present"
     elif proj["id"] in PROJECT_TECH:
         v["tech"] = PROJECT_TECH[proj["id"]]
     if proj["id"] in SUMMARY_WORDING:
@@ -959,8 +958,8 @@ def build_ro(site):
     title = "Iustin Epanu, inginer AI, creatorul waggle, câștigător CASSINI Hackathon România"
     lede = ("Iustin Epanu este un inginer AI român și student la Inteligență Artificială la Universitatea "
             "Babeș-Bolyai din Cluj-Napoca. A construit waggle, un strat de coordonare criptat end-to-end pentru "
-            "echipele de agenți AI de programare, este cofondator și CEO al Phage, câștigătoarea celei de-a 12-a "
-            "ediții CASSINI Hackathon România, și cofondator al aplicației Resto.")
+            "echipele de agenți AI de programare, și este cofondator și CEO al Phage, câștigătoarea celei de-a 12-a "
+            "ediții CASSINI Hackathon România.")
     desc = clip("Iustin Epanu (George-Iustin Epanu), inginer AI român și student la Inteligență Artificială la "
                 "Universitatea Babeș-Bolyai, creatorul waggle și CEO al Phage, câștigătoare CASSINI Hackathon România.")
     body = f"""<div class="wrap wide">
@@ -1058,7 +1057,7 @@ def build_about(site, articles):
 
 <h2 id="who">Who he is</h2>
 <p>His full legal name is {esc(p["legalName"])}; he goes by Iustin. {esc(p["summary"])}</p>
-<p>He also co-founded <a href="/projects/resto/">Resto</a> in 2026, and from June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
+<p>He also co-founded <a href="/projects/resto/">Resto</a>, which ran from May to December 2026, and from June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company. He documents what he builds in public as Iustin Ships, on <a href="https://www.youtube.com/@iustinships">YouTube</a> and <a href="https://x.com/iustinships">X</a>.</p>
 
 <h2 id="education">Education</h2>
 <div class="entry">
@@ -1071,7 +1070,7 @@ def build_about(site, articles):
 {new_work}
 <div class="entry" id="work-resto">
 <h3>{esc(resto["role"])}, {ext_link(resto["url"], resto["org"])}</h3>
-<p class="meta">{esc(resto["start"])} to present, {esc(resto["city"])}</p>
+<p class="meta">{month(resto["start"])} to {month(resto["end"])}, {esc(resto["city"])}</p>
 <p>{esc(resto["summary"])}</p>
 <ul>{figures}{"".join(f"<li>{esc(x)}</li>" for x in resto["highlights"])}</ul>
 <p><a href="/projects/resto/">More about Resto</a></p>
@@ -1341,7 +1340,7 @@ def build_writing(site, articles):
                     section="/writing/", og_type="article", og_extra=og_extra, lastmod=modified)
 
 
-CV_PDF = "Iustin_Epanu_CV.pdf"  # public PDF (no phone number), in assets/, served at /cv/
+CV_PDF = "Iustin_Epanu_AI_Engineer_CV.pdf"  # public PDF (no phone number), in assets/, served at /cv/
 
 
 def build_cv(site):
@@ -1464,8 +1463,8 @@ def build_faq(site):
          f"George Epanu, George-Iustin Epanu and Iustin Epanu are all forms of his name. His official profiles are "
          f'listed on the <a href="/about/#profiles">About page</a>.</p>'),
         ("What is Resto?",
-         f"<p>{esc(resto['summary'])} Iustin co-founded it in {esc(resto['start'])} in Cluj-Napoca. "
-         f"It has more than 30 restaurants live on the platform and around 1,600 restaurants mapped across Romania. "
+         f"<p>{esc(resto['summary'])} Iustin co-founded it in {month(resto['start'])} in Cluj-Napoca. "
+         f"At its peak it had 35 venues on the platform across 15 Romanian cities and around 1,600 restaurants mapped. "
          f'See {ext_link(resto["url"], "restonow.app")} or the <a href="/projects/resto/">Resto project page</a>.</p>'),
         ("Where does Iustin Epanu study?",
          f"<p>He studies Artificial Intelligence (BSc) at Babeș-Bolyai University in Cluj-Napoca, in the "
@@ -1490,7 +1489,7 @@ def build_faq(site):
          '27 to 29 November 2026 for the EU Agency for the Space Programme. He was co-founder, CEO and pitch lead in a '
          'team of six; the prize was 2,000 euros, and Phage represented Romania at the European final. '
          '<a href="https://business-review.eu/tech/it/team-phage-wins-first-prize-worth-e2000-with-a-technology-that-detects-errors-and-attacks-on-gnss-signals-304046">Business Review covered the win</a>.</p>'),
-        ("What did he do before Resto?",
+        ("What did he do before his start-ups?",
          '<p>From June 2024 to March 2025 he worked as a data scientist at Imperium Team SRL, a road-freight company, '
          'applying machine learning to historical transport data and automating CMR, invoice and delivery-note workflows. '
          'In his own account, the models cut operating costs by about 20 percent on high-frequency repeat routes.</p>'),

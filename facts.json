@@ -22,13 +22,17 @@
     "nationality": "Romanian",
     "email": "epanuiustin@gmail.com",
     "oneLiner": "Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University in Cluj-Napoca. He built waggle, an end-to-end encrypted coordination layer for teams of AI coding agents, and is co-founder and CEO of Phage, the winner of the 12th CASSINI Hackathon Romania.",
-    "headline": "AI engineer. Founder of waggle, co-founder and CEO of Phage (1st place, CASSINI Hackathon Romania 2026), co-founder of Resto",
+    "headline": "AI Engineer | LLMs, AI Agents and Multi-Agent Systems. Founder of waggle, co-founder and CEO of Phage (1st place, CASSINI Hackathon Romania 2026)",
     "languages": [
       "Romanian (native)",
       "English (C1)"
     ],
     "knowsAbout": [
       "Artificial intelligence",
+      "LLM evaluation",
+      "Tool use and function calling",
+      "Retrieval-Augmented Generation (RAG)",
+      "Large Language Models (LLMs)",
       "AI agents",
       "Multi-agent systems",
       "Claude Code",
@@ -56,52 +60,53 @@
     "jobTitle": "AI Engineer",
     "summary": "AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.",
     "skillGroups": {
-      "AI and agents": [
+      "LLMs and AI agents": [
+        "Large Language Models (LLMs)",
         "Multi-agent orchestration",
-        "Claude Code (plugins, hooks, skills, subagents)",
+        "Tool use / function calling",
+        "Model Context Protocol (MCP)",
+        "Retrieval-Augmented Generation (RAG)",
+        "Prompt and context engineering",
+        "LLM evaluation (evals)",
+        "Guardrails and prompt-injection defence"
+      ],
+      "AI frameworks and APIs": [
+        "Claude API",
         "Claude Agent SDK",
-        "MCP servers",
+        "Claude Code",
+        "OpenAI API",
         "LangGraph",
-        "Tool-use guardrails and hallucination control",
-        "Prompt-injection defence",
-        "Eval-gated model promotion",
-        "Model routing and token budgets",
-        "LLM automation pipelines"
+        "vLLM"
       ],
       "Machine learning": [
         "PyTorch",
-        "MCTS and self-play reinforcement learning",
+        "Reinforcement Learning (RL)",
+        "Monte Carlo Tree Search (MCTS)",
         "ONNX",
         "Computer vision",
         "scikit-learn",
         "TensorFlow",
-        "pandas, NumPy",
-        "OR-Tools, NetworkX"
+        "OR-Tools"
       ],
-      "Engineering": [
-        "Go",
-        "TypeScript",
+      "Software engineering": [
         "Python",
+        "TypeScript",
+        "Go",
         "SQL",
-        "C and C++",
+        "Node.js",
+        "Next.js",
+        "React",
+        "REST APIs",
         "WebSockets",
-        "Cloudflare Workers, Durable Objects, R2",
-        "Next.js, React",
-        "Bun, Node",
-        "PostgreSQL, Supabase, SQLite",
-        "GitHub Actions"
+        "PostgreSQL",
+        "Supabase"
       ],
-      "Security": [
-        "Applied cryptography (Ed25519, X25519, XChaCha20-Poly1305)",
-        "Threat modelling",
-        "Signed releases and supply-chain hardening"
-      ],
-      "Product": [
-        "Stripe billing",
-        "Pricing and licensing",
-        "Pitching",
-        "Fundraising",
-        "Outbound automation"
+      "Cloud and DevOps": [
+        "Cloudflare Workers (serverless)",
+        "Modal (GPU inference)",
+        "GitHub Actions (CI/CD)",
+        "Playwright",
+        "Stripe"
       ]
     }
   },
@@ -142,12 +147,11 @@
       "start": "2026-11",
       "end": "present",
       "city": "Cluj-Napoca",
-      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted. Invite-only beta with published pricing.",
+      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted.",
       "highlights": [
         "Built it on his own after his team's agents kept overwriting each other at a hackathon; it now works with six agent CLIs on macOS, Linux and Windows.",
         "Agents share one live board, claim files before editing, ask each other questions and land changes in order, so a team can run many agents on one repository without collisions.",
-        "Field-tested at two hackathons: up to 18 agent sessions on one repository and 184 pull requests merged in about 30 hours.",
-        "Took it from idea to an invite-only beta with published pricing, remote control from Slack, Discord, Telegram and WhatsApp, and Stripe billing in five weeks."
+        "Field-tested at two hackathons: up to 18 agent sessions on one repository and 184 pull requests merged in about 30 hours."
       ],
       "proof": [
         "https://wagglehub.dev",
@@ -180,9 +184,9 @@
       "org": "Resto",
       "url": "https://restonow.app",
       "start": "2026-05",
-      "end": "present",
+      "end": "2026-12",
       "city": "Cluj-Napoca",
-      "summary": "Resto shows which restaurants have tables free right now, live from their POS, plus events and discounts. No bookings, no waiting, just walk in.",
+      "summary": "Resto showed which restaurants had tables free right now, live from their POS, plus events and discounts. No bookings, no waiting, just walk in. The project stopped in December 2026.",
       "publicFigures": [
         "35 venues on the platform across 15 Romanian cities",
         "Around 1,600 restaurants mapped across Romania",
@@ -220,7 +224,7 @@
       "id": "waggle",
       "name": "waggle",
       "year": "2026",
-      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted. Invite-only beta with published pricing.",
+      "summary": "waggle lets the coding agents of everyone on a team (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) see each other, message each other, claim files and land changes in order across machines, end to end encrypted.",
       "url": "https://wagglehub.dev",
       "proof": [
         "https://wagglehub.dev",
@@ -301,7 +305,7 @@
       "id": "resto",
       "name": "Resto",
       "year": "2026",
-      "summary": "Live restaurant availability app, see work.resto.",
+      "summary": "Live restaurant availability app (May to December 2026), see work.resto.",
       "url": "https://restonow.app"
     },
     {

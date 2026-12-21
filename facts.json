@@ -268,6 +268,7 @@
         "LiveCodeBench v6: 12 of 12 medium tasks with up to three tries, 11 of 12 on the first try. Up from 11 and 10 after the same fix, re-running the one missed task.",
         "HumanEval+: a perfect 20 of 20 on the first try, on a 20-task subset.",
         "Cybench: 5 of 6 selected security challenges solved by the model working with his own solver tools.",
+        "SecAlertBench: 90 percent accuracy on 30 security alerts, working with his own triage tool.",
         "The bug: the model's tokenizer merges \"=self\" into one token that the thinking-budget processor did not recognise, so reasoning was cut off mid-thought. He traced it down to the token ID and fixed it.",
         "Metal GPU work: a new sg16 kernel that checks up to 16 draft tokens in one pass, plus a fix that lets oMLX's sg8 kernel run this model's layers. In development micro-benchmarks they reached 6.60 TFLOP/s, 97 percent of the 6.77 measured for a plain matrix multiply.",
         "Speed: 50 tokens per second on JSON, 66 on copy-heavy output and 27 on prose and code (medians).",

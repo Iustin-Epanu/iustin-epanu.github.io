@@ -269,7 +269,7 @@
         "HumanEval+: a perfect 20 of 20 on the first try, on a 20-task subset.",
         "Cybench: 5 of 6 selected security challenges solved by the model working with his own solver tools.",
         "SecAlertBench: 90 percent accuracy on 30 security alerts, working with his own triage tool.",
-        "The bug: the model's tokenizer merges \"=self\" into one token that the thinking-budget processor did not recognise, so reasoning was cut off mid-thought. He traced it down to the token ID and fixed it.",
+        "The bug: the model's tokenizer merges \"=self\" into one token that the reasoning tracker did not recognise, so the thinking limit never switched on and the model ran out of tokens before answering. He traced it down to the token ID and fixed it.",
         "Metal GPU work: a new sg16 kernel that checks up to 16 draft tokens in one pass, plus a fix that lets oMLX's sg8 kernel run this model's layers. In development micro-benchmarks they reached 6.60 TFLOP/s, 97 percent of the 6.77 measured for a plain matrix multiply.",
         "Speed: 50 tokens per second on JSON, 66 on copy-heavy output and 27 on prose and code (medians).",
         "A custom LoRA that leaves every layer the speculative drafter reads untouched. Validation KL stayed at 0.0004 nats, about 71 times under the limit he set."

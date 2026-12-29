@@ -62,9 +62,9 @@ MONTHS_RO = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iuli
              "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
 
 # The mark: one letter made of two. The I is the stem of the E, inside the ring.
-MARK_SHAPES = ("<circle cx='32' cy='32' r='32' fill='#14233f'/>"
-               "<path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#d3a877'/>"
-               "<path d='M18 17h8v30h-8z' fill='#fbf6ee'/>")
+MARK_SHAPES = ("<circle cx='32' cy='32' r='32' fill='#12204a'/>"
+               "<path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#ff8f6b'/>"
+               "<path d='M18 17h8v30h-8z' fill='#ffffff'/>")
 FAVICON_SVG = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>{MARK_SHAPES}</svg>"
 MARK = f'<svg class="mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">{MARK_SHAPES}</svg>'
 FAVICON = "data:image/svg+xml," + urllib.parse.quote(FAVICON_SVG, safe="/:=' ")
@@ -574,11 +574,11 @@ class Site:
 <meta name="description" content="{esc(description)}">
 {canonical_html}{alt_html}<meta name="robots" content="{robots}">
 <meta name="author" content="{esc(p["name"])}">
-<meta name="theme-color" content="#efe1cd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c1526" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1230" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{FAVICON}">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
@@ -792,19 +792,36 @@ def rest_list(facts, lang="en"):
     return f'<ul class="rest">{"".join(rows)}</ul>'
 
 
-def hero_html(site, lang, line):
-    cta = ("Vezi realizările", "CV") if lang == "ro" else ("See the achievements", "CV")
+AURA = '<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+
+
+def hero_html(p):
+    """The opening: his name and one line, nothing else. The letters rise in one by one."""
+    n, words = 0, []
+    for word in p["name"].split():
+        spans = []
+        for ch in word:
+            spans.append(f'<b style="--i:{n}">{esc(ch)}</b>')
+            n += 1
+        words.append(f'<span>{"".join(spans)}</span>')
     return f"""<section class="hero">
+{AURA}
 <div class="hero-text">
-<h1>Iustin Epanu</h1>
-<p class="line">{esc(line)}</p>
-<p class="cta"><a class="btn primary" href="#{letters.LETTERS[0]["id"]}">{cta[0]}</a><a class="btn" href="/cv/">{cta[1]}</a></p>
-</div>
-<div class="seal">
-<div class="ring" aria-hidden="true">{letters.ring(lang, hidden=True)}</div>
-{avatar_img(site)}
+<h1 aria-label="{esc(p["name"])}">{" ".join(words)}</h1>
+<p>{esc(p["tagline"])}</p>
 </div>
 </section>"""
+
+
+def who_html(site, lede, legal):
+    return f"""<div class="who">
+{avatar_img(site)}
+<div>
+<p class="lede">{esc(lede)}</p>
+<p class="legal">{legal}</p>
+{main_profiles_html(site.facts)}
+</div>
+</div>"""
 
 
 def dial_html(lang):
@@ -827,12 +844,13 @@ def dial_html(lang):
 </li>""")
     nav = ("Achievements by letter", "Realizări după literă")[k]
     return f"""<section class="letters" id="{"realizari" if k else "accomplishments"}">
+{AURA}
 <header><h2>{head[0]}</h2><p>{head[1]}</p></header>
 <div class="track">
 <ol>
 {chr(10).join(items)}
 </ol>
-<nav class="dial" aria-label="{nav}"><div class="disc"><div class="ring">{letters.ring(lang)}</div></div><p class="now" aria-hidden="true"></p></nav>
+<nav class="dial" aria-label="{nav}"><div class="disc"><div class="rim"></div><div class="ring">{letters.ring(lang)}</div></div><p class="now" aria-hidden="true"></p></nav>
 </div>
 </section>"""
 
@@ -934,16 +952,14 @@ def build_home(site):
     desc = clip("Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University. "
                 "He built waggle and is CEO of Phage, winner of the 12th CASSINI Hackathon Romania.")
     # The legal name has its own line right under the lede, so the lede skips it.
-    body = f"""{hero_html(site, "en", "AI engineer. Built waggle, leads Phage, runs 30B models on a laptop.")}
+    body = f"""{hero_html(p)}
 {dial_html("en")}
 <div class="wrap wide after">
 <h2>Also on the record</h2>
 {rest_list(f, "en")}
 
 <h2>Who he is</h2>
-<p class="lede">{esc(visible_one_liner(p))}</p>
-<p class="legal">Legal name: <strong>{esc(p["legalName"])}</strong>. He goes by Iustin.</p>
-{main_profiles_html(f)}
+{who_html(site, visible_one_liner(p), f'Legal name: <strong>{esc(p["legalName"])}</strong>. He goes by Iustin.')}
 
 <h2>More about Iustin</h2>
 <ul class="cards">
@@ -980,16 +996,14 @@ def build_ro(site):
             "ediții CASSINI Hackathon România.")
     desc = clip("Iustin Epanu (George-Iustin Epanu), inginer AI român și student la Inteligență Artificială la "
                 "Universitatea Babeș-Bolyai, creatorul waggle și CEO al Phage, câștigătoare CASSINI Hackathon România.")
-    body = f"""{hero_html(site, "ro", "Inginer AI. A construit waggle, conduce Phage, rulează modele de 30B pe laptop.")}
+    body = f"""{hero_html(p)}
 {dial_html("ro")}
 <div class="wrap wide after">
 <h2>Și altele</h2>
 {rest_list(f, "ro")}
 
 <h2>Cine este</h2>
-<p class="lede">{esc(lede)}</p>
-<p class="legal">Nume legal: <strong>{esc(p["legalName"])}</strong>. Folosește prenumele Iustin. Profilurile sale oficiale sunt listate pe <a href="/about/#profiles" hreflang="en">pagina Despre</a>.</p>
-{main_profiles_html(f)}
+{who_html(site, lede, f'Nume legal: <strong>{esc(p["legalName"])}</strong>. Folosește prenumele Iustin. Profilurile sale oficiale sunt listate pe <a href="/about/#profiles" hreflang="en">pagina Despre</a>.')}
 
 <h2>Mai multe despre Iustin</h2>
 <p>Paginile de mai jos sunt în limba engleză.</p>

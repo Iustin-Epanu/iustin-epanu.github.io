@@ -1,51 +1,58 @@
 /* Iustin Epanu: site styles. Hand-written, no framework.
-   Navy against coral, with baby blue between them. Bricolage Grotesque and Figtree. */
+   Violet against lime, with lavender and mint between them. Schibsted Grotesk and Instrument Sans.
+   Every colour is a token below. Motion only uses transform and opacity, so phones scroll smoothly. */
 
-@font-face { font-family: Bricolage; font-weight: 500 800; src: url(/fonts/bricolage-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB; }
-@font-face { font-family: Bricolage; font-weight: 500 800; src: url(/fonts/bricolage.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
-@font-face { font-family: Figtree; font-weight: 400 700; src: url(/fonts/figtree-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB; }
-@font-face { font-family: Figtree; font-weight: 400 700; src: url(/fonts/figtree.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Schibsted; font-weight: 400 900; src: url(/fonts/schibsted-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: Schibsted; font-weight: 400 900; src: url(/fonts/schibsted.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: Instrument; font-weight: 400 700; src: url(/fonts/instrument-ext.woff2) format("woff2"); font-display: swap; unicode-range: U+0100-02BA, U+0304, U+0308, U+0329, U+1E00-1E9F, U+20A0-20AB; }
+@font-face { font-family: Instrument; font-weight: 400 700; src: url(/fonts/instrument.woff2) format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
 
 :root {
-  --bg: #fafbff;
-  --surface: #eff3fe;
-  --navy: #0d1738;
-  --coral: #ff8f6b;
-  --pink: #ffb3ab;
-  --sky: #8cc8ff;
-  --g: linear-gradient(100deg, #ff8f6b, #ffb3ab 50%, #8cc8ff);
-  --g-text: linear-gradient(100deg, #f2653a, #ee7f86 38%, #3d86e8 72%, #f2653a);
-  --text: #12204a;
-  --muted: #55608a;
-  --line: #dbe2f5;
-  --accent: #c0431f;
-  --accent-soft: #ffe7df;
-  --fill: #12204a;
+  /* The palette */
+  --ink: #1a0f38;
+  --ink-2: #22144a;
+  --ink-3: #33206b;
+  --hot: #c6f24e;
+  --mid: #a8ecc0;
+  --cool: #b7a2ff;
+  --deep: #6d3df0;
+  --on-ink: #e2dcf6;
+  --on-ink-2: #bfb3e2;
+  /* What it is used for */
+  --bg: #fcfbff;
+  --surface: #f3effe;
+  --text: #22124d;
+  --muted: #665a8a;
+  --line: #e2daf6;
+  --accent: #6331d8;
+  --accent-soft: #ebe3ff;
+  --fill: #22124d;
   --fill-ink: #ffffff;
+  --g: linear-gradient(100deg, var(--hot), var(--mid) 50%, var(--cool));
+  --g-text: linear-gradient(100deg, #7c3aed, #47902a 38%, #a855f7 72%, #7c3aed);
   --max: 46rem;
   --wide: 64rem;
   --radius: 22px;
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
   --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
-  --font: Figtree, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --display: Bricolage, Figtree, ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  --font: Instrument, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --display: Schibsted, Instrument, ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0a1230;
-    --surface: #141f48;
-    --navy: #0d1738;
-    --g-text: linear-gradient(100deg, #ff8f6b, #ffb3ab 38%, #8cc8ff 72%, #ff8f6b);
-    --text: #f3f5ff;
-    --muted: #a9b4d8;
-    --line: #26346a;
-    --accent: #ff9d7d;
-    --accent-soft: #24316a;
-    --fill: #ff8f6b;
-    --fill-ink: #0d1738;
+    --bg: #150c2f;
+    --surface: #231648;
+    --g-text: linear-gradient(100deg, var(--cool), var(--hot) 38%, var(--mid) 72%, var(--cool));
+    --text: #f6f3ff;
+    --muted: #b7abd9;
+    --line: #3b2a70;
+    --accent: #c6f24e;
+    --accent-soft: #33206b;
+    --fill: #c6f24e;
+    --fill-ink: #1a0f38;
   }
 }
 
@@ -91,9 +98,8 @@ a:focus-visible, .btn:focus-visible {
 .site-header > * { pointer-events: auto; }
 .site-header .wrap {
   max-width: 72rem; display: flex; align-items: center; justify-content: space-between;
-  padding: 0.4rem 0.4rem 0.4rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgb(18 32 74 / 0.08); position: relative; z-index: 5;
+  padding: 0.4rem 0.4rem 0.4rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 95%, transparent);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 20px color-mix(in srgb, var(--ink) 8%, transparent); position: relative; z-index: 5;
 }
 .wordmark { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font: 700 1.15rem/1 var(--display); letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
 .nav { margin: 0; padding: 0; list-style: none; }
@@ -109,20 +115,21 @@ a:focus-visible, .btn:focus-visible {
 @keyframes drop { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
 .menu .nav {
   position: absolute; right: 0; left: 0; top: calc(100% + 0.5rem); padding: 0.6rem;
-  background: var(--bg); border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(18 32 74 / 0.28);
+  background: var(--bg); border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 24px 60px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 .menu .nav a { display: flex; align-items: center; min-height: 52px; padding: 0 1rem; border-radius: 18px; font: 600 1.35rem/1 var(--display); letter-spacing: -0.02em; }
 .nav a:hover { background: var(--surface); }
 .nav a[aria-current="page"] { background: var(--accent-soft); }
 @media (min-width: 760px) {
   .menu .nav { left: auto; width: 19rem; }
+  .site-header .wrap { background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 }
 
 main { padding: 3rem 0 4rem; }
 main:has(> .hero) { padding: 0; }
 main > .after { padding-top: 1.5rem; padding-bottom: 5rem; }
 
-.site-footer { background: var(--navy); color: #c9d0de; font-size: 0.95rem; }
+.site-footer { background: var(--ink); color: var(--on-ink-2); font-size: 0.95rem; }
 .site-footer .wrap { max-width: var(--wide); padding-top: 2.25rem; padding-bottom: calc(2.25rem + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; align-items: center; }
 .site-footer p { margin: 0; }
 .site-footer a { color: #ffffff; display: inline-flex; align-items: center; min-height: 44px; }
@@ -173,52 +180,60 @@ strong { font-weight: 650; }
 .btn.primary { background: var(--fill); color: var(--fill-ink); box-shadow: none; }
 .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 
-/* Moving colour. Each blob is a plain radial gradient, moved with transforms only. */
+/* Colour in the hero: soft light painted once, and two blobs that drift with transforms only.
+   The script stops them as soon as the hero is off screen. */
 .aura { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.aura i { position: absolute; width: var(--w); height: var(--w); --w: max(110vw, 70vh); border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); translate: var(--x, 0) var(--y, 0); will-change: transform; animation: drift 17s ease-in-out infinite alternate; }
-.aura i:nth-child(1) { left: -55%; top: 18%; --c: #a9d2ff; }
-.aura i:nth-child(2) { right: -55%; top: -22%; --c: #ffb79f; animation-duration: 21s; animation-direction: alternate-reverse; }
-.aura i:nth-child(3) { right: -40%; bottom: -30%; --c: #ffc9c9; animation-duration: 25s; }
-.aura i:nth-child(4) { left: -20%; bottom: -45%; --c: #b9c4ff; animation-duration: 19s; animation-direction: alternate-reverse; }
-@keyframes drift { from { transform: translate(-7%, -6%) scale(0.92); } to { transform: translate(16%, 12%) scale(1.15); } }
+.hero .aura { background: radial-gradient(75% 40% at 85% 100%, color-mix(in srgb, var(--mid) 55%, transparent), transparent), radial-gradient(70% 45% at 10% 95%, color-mix(in srgb, var(--deep) 16%, transparent), transparent); }
+.hero .aura i { position: absolute; --w: max(105vw, 65vh); width: var(--w); height: var(--w); border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); will-change: transform; animation: drift 15s ease-in-out infinite alternate; }
+.hero .aura i:nth-child(1) { left: -52%; top: 16%; --c: color-mix(in srgb, var(--cool) 80%, transparent); }
+.hero .aura i:nth-child(2) { right: -52%; top: -20%; --c: color-mix(in srgb, var(--hot) 75%, transparent); animation-duration: 19s; animation-direction: alternate-reverse; }
+.hero .aura.still i { animation-play-state: paused; will-change: auto; visibility: hidden; }
+@keyframes drift { from { transform: translate3d(-7%, -6%, 0) scale(0.92); } to { transform: translate3d(18%, 14%, 0) scale(1.12); } }
 
 /* Inner pages carry the same light at the top, standing still. */
-body:not(:has(.hero)) { background: radial-gradient(38rem 26rem at 0 0, color-mix(in srgb, #8cc8ff 34%, transparent), transparent) no-repeat, radial-gradient(38rem 26rem at 100% 0, color-mix(in srgb, #ff8f6b 28%, transparent), transparent) no-repeat, var(--bg); }
+body:not(:has(.hero)) { background: radial-gradient(38rem 26rem at 0 0, color-mix(in srgb, var(--cool) 34%, transparent), transparent) no-repeat, radial-gradient(38rem 26rem at 100% 0, color-mix(in srgb, var(--hot) 34%, transparent), transparent) no-repeat, var(--bg); }
 
 /* Home: the name */
 .hero { position: relative; margin-top: -5rem; min-height: calc(90svh + 36px); padding: 6rem 1.25rem 7rem; display: grid; place-items: center; text-align: center; overflow: clip; }
-.hero-text { position: relative; will-change: transform; }
-.hero h1 { font-size: min(28.5vw, 24svh); font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; }
+.hero-text { position: relative; }
+.hero h1 { font-size: min(27vw, 24svh); font-weight: 800; line-height: 0.92; letter-spacing: -0.035em; white-space: nowrap; }
 .hero h1 span { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding: 0.06em 0.05em 0.17em; margin-bottom: -0.17em; }
-.hero h1 b { display: inline-block; font-weight: inherit; animation: rise 0.9s var(--ease) both; animation-delay: calc(var(--i) * 45ms + 80ms); }
+.hero h1 b { display: inline-block; font-weight: inherit; animation: rise 0.85s var(--ease) both; animation-delay: calc(var(--i) * 40ms + 60ms); }
 @keyframes rise { from { transform: translateY(115%) rotate(10deg); } }
 .hero p {
   margin: 1.1rem 0 0; font: 700 clamp(1.9rem, 9vw, 3.4rem)/1.2 var(--display); letter-spacing: -0.035em;
   background: var(--g-text) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: appear 0.9s 0.75s var(--ease) both, shine 9s linear infinite;
+  animation: appear 0.8s 0.6s var(--ease) both, shine 2.2s 0.6s var(--ease) both;
 }
 @keyframes appear { from { opacity: 0; transform: translateY(18px); } }
-@keyframes shine { from { background-position: 0 0; } to { background-position: -166.6% 0; } }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+/* The name sinks back as the letters slide over it. The browser runs this one, not the script. */
+@supports (animation-timeline: scroll()) {
+  .hero-text { animation: leave linear both; animation-timeline: scroll(root); animation-range: 0 80svh; }
+  @keyframes leave { to { transform: translateY(24svh) scale(0.84); opacity: 0; } }
+}
 
 /* Home: one entry per letter, with the dial under the thumb */
-.letters { background: var(--navy); color: #ffffff; border-radius: 36px 36px 0 0; margin-top: -36px; position: relative; overflow: clip; --text: #ffffff; }
+.letters { background: var(--ink); color: #ffffff; border-radius: 36px 36px 0 0; margin-top: -36px; position: relative; clip-path: inset(0); --text: #ffffff; }
+/* Two still pictures of light. Each letter fades from one to the other, which costs almost nothing.
+   The light stays clear of the top corners, so the rounded edge needs no clipping. */
 .letters > .aura { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; }
-.letters > .aura i { transition: translate 1.4s var(--ease); }
-.letters > .aura i:nth-child(1) { --c: rgb(62 116 255 / 0.85); }
-.letters > .aura i:nth-child(2) { --c: rgb(255 122 82 / 0.85); }
-.letters > .aura i:nth-child(3) { --c: rgb(255 140 150 / 0.6); }
-.letters > .aura i:nth-child(4) { --c: rgb(110 185 255 / 0.55); }
+.letters > .aura i { position: absolute; inset: 0; transition: opacity 1.1s ease; will-change: opacity; }
+.letters > .aura i:nth-child(1) { background: radial-gradient(75% 34% at 105% 38%, color-mix(in srgb, var(--hot) 55%, transparent), transparent), radial-gradient(95% 45% at -10% 72%, color-mix(in srgb, var(--deep) 90%, transparent), transparent); }
+.letters > .aura i:nth-child(2) { background: radial-gradient(90% 36% at -10% 40%, color-mix(in srgb, var(--cool) 55%, transparent), transparent), radial-gradient(100% 48% at 105% 70%, color-mix(in srgb, var(--deep) 95%, transparent), transparent), radial-gradient(70% 28% at 20% 95%, color-mix(in srgb, var(--mid) 38%, transparent), transparent); opacity: 0; }
+.letters > .aura.b i:nth-child(1) { opacity: 0; }
+.letters > .aura.b i:nth-child(2) { opacity: 1; }
 .letters header { position: relative; padding: 3.25rem 1.5rem 2.25rem; }
 .letters h2 { font-size: clamp(2.3rem, 10vw, 4.2rem); line-height: 1; letter-spacing: -0.035em; text-wrap: wrap; margin: 0 0 0.8rem; }
-.letters header p { color: #d5dcf5; margin: 0; font-size: 1.1rem; }
+.letters header p { color: var(--on-ink); margin: 0; font-size: 1.1rem; }
 .track { position: relative; }
 .track > ol { list-style: none; margin: 0; padding: 0 0.75rem 1.5rem; display: grid; gap: 0.9rem; }
 .letters li {
   margin: 0; padding: 1.4rem 1.4rem 1.5rem; border-radius: 30px; min-height: min(62svh, 34rem);
-  display: flex; flex-direction: column; position: relative; transform-origin: 50% 100%;
-  background: rgb(11 19 50 / 0.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  display: flex; flex-direction: column; position: relative; contain: layout style;
+  background: color-mix(in srgb, var(--ink) 62%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13), inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
-/* The open entry gets a coral to blue edge. */
+/* The open entry gets a lime to lavender edge. */
 .letters li::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: var(--g); pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -226,58 +241,59 @@ body:not(:has(.hero)) { background: radial-gradient(38rem 26rem at 0 0, color-mi
 }
 .letters li.on::before { opacity: 1; }
 .letters li:focus { outline: none; }
-.letters li > p { margin: 0 0 1.25rem; color: #dfe5fa; }
+.letters li > p { margin: 0 0 1.25rem; color: var(--on-ink); }
 .when { font-size: 0.95rem; font-weight: 500; }
-.letters .when { color: #b9c4e8; }
+.letters .when { color: var(--on-ink-2); }
 .letters h3 { font-size: clamp(1.9rem, 8.2vw, 2.5rem); line-height: 1.02; margin: auto 0 1rem; }
 .letters h3 span {
   display: inline-block; font-size: 3.7em; font-weight: 800; line-height: 1; margin: -0.2em 0.03em -0.26em -0.03em; transform-origin: 0 80%;
-  background: linear-gradient(160deg, #ff7f56 15%, #ffb3ab 55%, #8cc8ff 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(160deg, var(--hot) 15%, var(--mid) 55%, var(--cool) 90%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .letters h3 .kT { margin-right: -0.13em; }
 .letters h3 .kP { margin-right: -0.03em; }
 .letters .fig { font-weight: 500; line-height: 1.35; }
-.letters .fig strong { display: block; font: 700 3.6rem/1.02 var(--display); letter-spacing: -0.035em; color: #ffffff; margin-bottom: 0.25rem; font-variant-numeric: tabular-nums; }
+.letters .fig strong { display: block; font: 800 3.6rem/1.02 var(--display); letter-spacing: -0.035em; color: #ffffff; margin-bottom: 0.25rem; }
 .letters .btn { color: #ffffff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45); }
-.letters .btn.solid { background: linear-gradient(100deg, #ff8f6b, #ffb3ab); color: #0d1738; box-shadow: none; }
-/* With the script running, an entry springs open as it reaches the middle. */
+.letters .btn.solid { background: linear-gradient(100deg, var(--hot), var(--mid)); color: var(--ink); box-shadow: none; }
+/* With the script running, each entry rises once as it comes in, and its letter springs open in the middle. */
+.moving .letters li { transform: translate3d(0, 4rem, 0) scale(0.94); }
+.moving .letters li.in { transform: none; transition: transform 0.8s var(--ease); }
 .moving .letters h3 span { transform: translateY(0.12em) rotate(-14deg) scale(0.8); transition: transform 0.7s var(--spring); }
 .moving .letters li.on h3 span { transform: none; }
 
-/* The dial: glass, ticks, and a coral lens the letters roll through. */
+/* The dial: a disc, ticks, and a lime lens the letters roll through. */
 .dial { position: sticky; bottom: 0; height: calc(7.5rem + env(safe-area-inset-bottom)); overflow: clip; pointer-events: none; z-index: 2; }
 .disc {
   --d: 25rem; --r: calc(var(--d) / 2 - 2.9rem); --lens: 3.3rem;
   position: absolute; left: 50%; top: 0.75rem; width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2);
-  border-radius: 50%; background: radial-gradient(circle, #1b2a63, #101b44 72%); box-shadow: 0 0 0 0.5rem rgb(13 23 56 / 0.6);
+  border-radius: 50%; background: radial-gradient(circle, var(--ink-3), var(--ink-2) 72%); box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--ink) 60%, transparent);
   pointer-events: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
 }
 .disc:active { cursor: grabbing; }
-.rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ff8f6b, #ffb3ab, #8cc8ff, #3f6fe8, #ff8f6b, #ffb3ab, #8cc8ff, #3f6fe8, #ff8f6b); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); animation: spin 14s linear infinite; }
-@keyframes spin { to { transform: rotate(1turn); } }
+.rim { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--hot), var(--mid), var(--cool), var(--deep), var(--hot), var(--mid), var(--cool), var(--deep), var(--hot)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); }
 .disc::after { /* the lens */
   content: ""; position: absolute; left: 50%; top: calc(50% - var(--r)); width: var(--lens); height: var(--lens); margin: calc(var(--lens) / -2);
-  border-radius: 1.15rem; background: linear-gradient(140deg, #ff7f56, #ffb3ab); box-shadow: 0 6px 26px rgb(255 127 86 / 0.55);
+  border-radius: 1.15rem; background: linear-gradient(140deg, var(--hot), var(--mid)); box-shadow: 0 6px 26px color-mix(in srgb, var(--hot) 55%, transparent);
 }
-.ring { position: absolute; inset: 0; z-index: 1; font-family: var(--display); color: #ffffff; }
+.ring { position: absolute; inset: 0; z-index: 1; will-change: transform; font-family: var(--display); color: #ffffff; }
 .ring::before { content: ""; position: absolute; inset: 0.55rem; border-radius: 50%; background: repeating-conic-gradient(from -0.3deg, rgb(255 255 255 / 0.5) 0 0.6deg, transparent 0.6deg calc(360deg / 65)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 0.55rem), #000 calc(100% - 0.5rem)); mask: radial-gradient(closest-side, transparent calc(100% - 0.55rem), #000 calc(100% - 0.5rem)); }
-.ring > * {
+.ring > a, .ring > i {
   position: absolute; left: 50%; top: 50%; width: 3.25rem; height: 3.25rem; margin: -1.625rem; border-radius: 1.1rem;
   display: grid; place-items: center; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
   transform: rotate(calc(var(--s) * 360deg / 13)) translateY(calc(var(--r) * -1));
 }
-.ring b { font-weight: 800; font-size: 1.9rem; line-height: 1; transform: scale(calc(0.72 + 0.35 * var(--k, 0.4))); opacity: calc(0.72 + 0.28 * var(--k, 1)); transition: color 0.2s; }
-.ring a[aria-current] b { color: #0d1738; }
+.ring b { font-weight: 800; font-size: 1.9rem; line-height: 1; transform: scale(0.8); opacity: 0.85; transition: transform 0.35s var(--spring), color 0.2s, opacity 0.2s; }
+.ring a[aria-current] b { color: var(--ink); transform: none; opacity: 1; }
 .ring a:focus-visible { outline: 3px solid #ffffff; outline-offset: -2px; border-radius: 1.1rem; }
-.ring i::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: #8cc8ff; }
-.now { position: absolute; left: 0; right: 0; top: 5.75rem; margin: 0; text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1; color: #d5dcf5; font-variant-numeric: tabular-nums; }
+.ring i::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--cool); }
+.now { position: absolute; left: 0; right: 0; top: 5.75rem; margin: 0; text-align: center; font-weight: 600; font-size: 0.95rem; line-height: 1; color: var(--on-ink); font-variant-numeric: tabular-nums; }
 
 /* The rest of the record */
 .rest { list-style: none; margin: 0; padding: 0; }
 .rest li { margin: 0; padding: 1.1rem 0; border-top: 1px solid var(--line); }
 .rest p { margin: 0; }
 .rest .when { color: var(--muted); margin-bottom: 0.2rem; }
-.rest a { color: var(--text); text-decoration-color: var(--coral); }
+.rest a { color: var(--text); text-decoration-color: var(--accent); }
 .rest .go a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
 .who .lede { margin-top: 1.25rem; }
 .who .avatar { width: 9rem; height: 9rem; border-radius: 2.4rem; }
@@ -288,8 +304,8 @@ body:not(:has(.hero)) { background: radial-gradient(38rem 26rem at 0 0, color-mi
   .hero h1 { font-size: min(15.5vw, 34svh); }
   .hero h1 span { display: inline-block; }
   .hero h1 span + span { margin-left: -0.1em; }
-  .aura i { --w: max(62vw, 80vh); }
-  .aura i:nth-child(1) { left: -18%; } .aura i:nth-child(2) { right: -16%; } .aura i:nth-child(3) { right: -8%; } .aura i:nth-child(4) { left: 14%; }
+  .hero .aura i { --w: max(58vw, 80vh); }
+  .hero .aura i:nth-child(1) { left: -16%; } .hero .aura i:nth-child(2) { right: -14%; }
   .track { display: grid; grid-template-columns: 1fr minmax(0, 34rem); column-gap: 4rem; }
   .letters { padding: 0 max(2rem, calc(50vw - 36rem)) 5rem; }
   .letters > .aura { margin-inline: calc(max(2rem, 50vw - 36rem) * -1); }
@@ -300,15 +316,16 @@ body:not(:has(.hero)) { background: radial-gradient(38rem 26rem at 0 0, color-mi
   .disc { --d: var(--h); --r: calc(var(--d) / 2 - 3.9rem); --lens: 4.5rem; top: 0; left: 0; margin: 0; }
   .disc::after { border-radius: 1.5rem; }
   .ring b { font-size: 2.6rem; }
-  .ring > * { width: 4.25rem; height: 4.25rem; margin: -2.125rem; }
+  .ring > a, .ring > i { width: 4.25rem; height: 4.25rem; margin: -2.125rem; }
   .now { top: 50%; left: 0; width: var(--h); right: auto; transform: translateY(-50%); font: 700 3.2rem/1 var(--display); letter-spacing: -0.05em; color: #ffffff; }
   .rest { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; }
   .who { display: grid; grid-template-columns: 15rem 1fr; gap: 3rem; align-items: start; }
   .who .avatar { width: 15rem; height: 15rem; border-radius: 3.5rem; } .who .lede { margin-top: 0; }
 }
 @media (prefers-color-scheme: dark) {
-  .hero .aura i:nth-child(1) { --c: rgb(62 116 255 / 0.6); } .hero .aura i:nth-child(2) { --c: rgb(255 122 82 / 0.55); }
-  .hero .aura i:nth-child(3) { --c: rgb(255 140 150 / 0.4); } .hero .aura i:nth-child(4) { --c: rgb(80 120 255 / 0.4); }
+  .hero .aura i:nth-child(1) { --c: color-mix(in srgb, var(--deep) 65%, transparent); }
+  .hero .aura i:nth-child(2) { --c: color-mix(in srgb, var(--hot) 38%, transparent); }
+  .hero .aura { background: radial-gradient(75% 40% at 85% 100%, color-mix(in srgb, var(--cool) 28%, transparent), transparent); }
 }
 
 /* Tables */

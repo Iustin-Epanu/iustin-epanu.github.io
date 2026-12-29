@@ -32,7 +32,7 @@ That drops private-only keys before writing `facts.json` here.
 | `facts.json` | The facts every page is built from |
 | `content/writing/*.html` | Articles (see below) |
 | `letters.py` | The home page dial: one achievement per letter of IUSTIN EPANU, in English and Romanian |
-| `static/` | Stylesheet, the dial script (`site.js`) and the self-hosted fonts (Bricolage Grotesque and Figtree, SIL Open Font License) |
+| `static/` | Stylesheet, the dial script (`site.js`) and the self-hosted fonts (Schibsted Grotesk and Instrument Sans, SIL Open Font License) |
 | `assets/` | Avatar and Open Graph image, copied into `docs/` on build |
 | `docs/` | Generated site. GitHub Pages serves this folder. Do not edit by hand |
 | `.github/workflows/indexnow.yml` | Pings IndexNow with the pages a deploy added, changed or deleted |

@@ -16,19 +16,26 @@
   const bar = document.querySelector(".site-header");
   let lastY = scrollY;
   addEventListener("scroll", () => {
-    if (Math.abs(scrollY - lastY) < 6) return;
-    bar.classList.toggle("away", scrollY > lastY && scrollY > 160 && !menu.open);
-    lastY = scrollY;
+    const y = scrollY;
+    if (Math.abs(y - lastY) < 6) return;
+    bar.classList.toggle("away", y > lastY && y > 160 && !menu.open);
+    lastY = y;
   }, { passive: true });
 
   // Blocks below the fold rise in once.
   if (!calm.matches) {
-    const seen = new IntersectionObserver(list => list.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); }
-    }), { rootMargin: "0px 0px -8% 0px" });
-    document.querySelectorAll(".letters header, .after > h2, .rest li, .who, .cards li, .listing .entry").forEach(el => {
-      if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("later"); seen.observe(el); }
+    const reveal = (list, self) => list.forEach(e => {
+      if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); self.unobserve(e.target); }
     });
+    const seen = new IntersectionObserver(reveal, { rootMargin: "0px 0px -8% 0px" });
+    const early = new IntersectionObserver(reveal);
+    document.querySelectorAll(".letters header, .letters li, .after > h2, .rest li, .who, .cards li, .listing .entry").forEach(el => {
+      if (el.matches(".letters li")) early.observe(el);
+      else if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("later"); seen.observe(el); }
+    });
+    // The hero's colour only moves while someone can see it.
+    const glow = document.querySelector(".hero .aura");
+    if (glow) new IntersectionObserver(([e]) => glow.classList.toggle("still", !e.isIntersecting)).observe(glow);
   }
 
   const menu = document.querySelector(".menu");
@@ -39,8 +46,7 @@
 
   const dial = document.querySelector(".dial");
   if (dial) {
-    const name = document.querySelector(".hero-text");
-    const blobs = [...document.querySelectorAll(".letters > .aura i")];
+    const light = document.querySelector(".letters > .aura");
     const ring = dial.querySelector(".ring");
     const disc = dial.querySelector(".disc");
     const now = dial.querySelector(".now");
@@ -48,9 +54,8 @@
     const items = [...document.querySelectorAll(".letters li")];
     const wide = matchMedia("(min-width: 900px)");
     const figures = items.map(el => el.querySelector(".fig strong"));
-    let stops = [], tops = [], active = -1, queued = false;
+    let stops = [], active = -1, queued = false;
 
-    // Scroll position at which each entry sits in the middle of the free space.
     // Count a figure up the first time its entry opens. The final text is always the original.
     const count = el => {
       if (calm.matches || el.dataset.done || scrollY < innerHeight * 0.4) return;
@@ -70,11 +75,12 @@
       requestAnimationFrame(tick);
     };
 
+    // Scroll position at which each entry sits in the middle of the free space.
     const measure = () => {
       const free = innerHeight - (wide.matches ? 0 : dial.offsetHeight);
       const base = items[0].offsetParent.getBoundingClientRect().top + scrollY;
-      tops = items.map(el => base + el.offsetTop); // offsets ignore the entry's own scaling
-      stops = items.map((el, i) => tops[i] - Math.max(16, (free - el.offsetHeight) / 2));
+      // Offsets ignore the entry's own transform.
+      stops = items.map(el => base + el.offsetTop - Math.max(16, (free - el.offsetHeight) / 2));
       draw();
     };
     const at = y => {
@@ -88,33 +94,12 @@
       queued = false;
       const f = at(scrollY), i = Math.round(f);
       ring.style.transform = `rotate(${angle(f)}deg)`;
-      const turn = angle(f);
-      links.forEach((a, n) => {
-        const off = Math.abs((slot(n) * STEP + turn + 540) % 360 - 180) / STEP;
-        a.style.setProperty("--k", Math.max(0, 1 - off / 2.2).toFixed(3));
-      });
-      if (!calm.matches) {
-        const h = innerHeight, y = scrollY;
-        if (y < h) {
-          name.style.transform = `translateY(${y * 0.32}px) scale(${1 - y / h * 0.18})`;
-          name.style.opacity = Math.max(0, 1 - y / h * 1.35);
-        }
-        items.forEach((el, n) => {
-          const d = Math.min(1, Math.abs(y - stops[n]) / (h * 0.85));
-          if (tops[n] - y > h * 1.3 || y - tops[n] > h * 1.3) return;
-          el.style.transform = `scale(${(1 - d * 0.07).toFixed(4)})`;
-          el.style.opacity = (1 - d * d * 0.45).toFixed(3);
-        });
-      }
       if (i !== active) {
         active = i;
         links.forEach((a, n) => n === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
         items.forEach((el, n) => el.classList.toggle("on", n === i));
         now.textContent = `${i + 1} / ${items.length}`;
-        blobs.forEach((b, n) => { // the colours change places with every letter
-          b.style.setProperty("--x", `${Math.round(Math.sin(i * 1.3 + n * 1.7) * 26)}%`);
-          b.style.setProperty("--y", `${Math.round(Math.cos(i * 1.1 + n * 2.1) * 22)}%`);
-        });
+        light.classList.toggle("b", i % 2 === 1); // the light changes sides with every letter
         count(figures[i]);
       }
     };
@@ -122,8 +107,14 @@
       scrollTo({ top: stops[i], behavior: smooth && !calm.matches ? "smooth" : "instant" });
 
     addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+    // A phone's address bar resizes the window while scrolling. Only a real change is worth measuring again.
+    let seenW = innerWidth, seenH = innerHeight;
     new ResizeObserver(measure).observe(document.body);
-    addEventListener("resize", measure);
+    addEventListener("resize", () => {
+      if (innerWidth === seenW && !wide.matches && Math.abs(innerHeight - seenH) < 160) return;
+      seenW = innerWidth; seenH = innerHeight;
+      measure();
+    });
     document.fonts.ready.then(measure);
 
     // Letters, in the hero ring and on the dial, go to the entry centred on screen.

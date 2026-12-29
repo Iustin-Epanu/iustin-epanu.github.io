@@ -62,8 +62,8 @@ MONTHS_RO = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iuli
              "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
 
 # The mark: one letter made of two. The I is the stem of the E, inside the ring.
-MARK_SHAPES = ("<circle cx='32' cy='32' r='32' fill='#12204a'/>"
-               "<path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#ff8f6b'/>"
+MARK_SHAPES = ("<circle cx='32' cy='32' r='32' fill='#22124d'/>"
+               "<path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#c6f24e'/>"
                "<path d='M18 17h8v30h-8z' fill='#ffffff'/>")
 FAVICON_SVG = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>{MARK_SHAPES}</svg>"
 MARK = f'<svg class="mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">{MARK_SHAPES}</svg>'
@@ -574,12 +574,12 @@ class Site:
 <meta name="description" content="{esc(description)}">
 {canonical_html}{alt_html}<meta name="robots" content="{robots}">
 <meta name="author" content="{esc(p["name"])}">
-<meta name="theme-color" content="#eef3ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a1230" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcfbff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#150c2f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{FAVICON}">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="{og_type}">
@@ -792,7 +792,7 @@ def rest_list(facts, lang="en"):
     return f'<ul class="rest">{"".join(rows)}</ul>'
 
 
-AURA = '<div class="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+AURA = '<div class="aura" aria-hidden="true"><i></i><i></i></div>'
 
 
 def hero_html(p):
@@ -850,7 +850,7 @@ def dial_html(lang):
 <ol>
 {chr(10).join(items)}
 </ol>
-<nav class="dial" aria-label="{nav}"><div class="disc"><div class="rim"></div><div class="ring">{letters.ring(lang)}</div></div><p class="now" aria-hidden="true"></p></nav>
+<nav class="dial" aria-label="{nav}"><div class="disc"><div class="ring"><div class="rim"></div>{letters.ring(lang)}</div></div><p class="now" aria-hidden="true"></p></nav>
 </div>
 </section>"""
 

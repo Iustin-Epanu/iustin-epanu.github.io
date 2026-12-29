@@ -7,13 +7,11 @@ output depends only on the inputs, never on the clock.
 
 Usage:
     python3 build.py                       build the site into docs/
-    python3 build.py --images              re-download the avatar and redraw the
-                                           Open Graph image (macOS: sips, qlmanage)
+    python3 build.py --images              re-download the avatar (macOS: sips)
     python3 build.py --sync-facts PATH     refresh facts.json from a private master
                                            copy, dropping private-only keys
 """
 
-import base64
 import html
 import json
 import os
@@ -24,6 +22,8 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
+
+import letters
 
 # The one place to change when moving to a custom domain. Keep the trailing slash.
 BASE_URL = "https://iustin-epanu.github.io/"
@@ -61,12 +61,12 @@ MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July",
 MONTHS_RO = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie",
              "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
 
-FAVICON_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
-    "<rect width='64' height='64' rx='14' fill='#b93d0b'/>"
-    "<text x='32' y='43' font-family='Helvetica,Arial,sans-serif' font-size='30' "
-    "font-weight='700' text-anchor='middle' fill='#ffffff'>IE</text></svg>"
-)
+# The mark: one letter made of two. The I is the stem of the E, inside the ring.
+MARK_SHAPES = ("<circle cx='32' cy='32' r='32' fill='#14233f'/>"
+               "<path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#d3a877'/>"
+               "<path d='M18 17h8v30h-8z' fill='#fbf6ee'/>")
+FAVICON_SVG = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>{MARK_SHAPES}</svg>"
+MARK = f'<svg class="mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">{MARK_SHAPES}</svg>'
 FAVICON = "data:image/svg+xml," + urllib.parse.quote(FAVICON_SVG, safe="/:=' ")
 
 # Which page best shows each skill in practice (knowsAbout entry -> path).
@@ -338,7 +338,7 @@ def sync_facts(master_path):
 # --------------------------------------------------------------------------
 
 def make_images(facts):
-    """Download the avatar (max 600px JPEG) and draw a 1200x630 Open Graph card."""
+    """Download the avatar (max 600px JPEG)."""
     os.makedirs(ASSETS, exist_ok=True)
     avatar = os.path.join(ASSETS, AVATAR_FILE)
     tmp = tempfile.mkdtemp()
@@ -347,42 +347,8 @@ def make_images(facts):
     subprocess.run(["sips", "-s", "format", "jpeg", raw, "--out", avatar], check=True, capture_output=True)
     if max(jpeg_size(avatar)) > 600:  # only ever shrink, never upscale
         subprocess.run(["sips", "-Z", "600", avatar], check=True, capture_output=True)
-
-    w, h = jpeg_size(avatar)
-    b64 = base64.b64encode(open(avatar, "rb").read()).decode()
-    p = facts["person"]
-    font = "Helvetica Neue, Helvetica, Arial, sans-serif"
-    host = urllib.parse.urlparse(BASE_URL).netloc
-    # Drawn on a square canvas (Quick Look renders squares), content centred
-    # vertically so a centre crop to 630px keeps it.
-    y0 = 285
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1200" viewBox="0 0 1200 1200">
-<rect width="1200" height="1200" fill="#1c1b19"/>
-<defs><clipPath id="c"><circle cx="300" cy="{y0 + 315}" r="190"/></clipPath></defs>
-<image x="110" y="{y0 + 125}" width="380" height="380" clip-path="url(#c)" xlink:href="data:image/jpeg;base64,{b64}"/>
-<rect x="580" y="{y0 + 200}" width="64" height="8" fill="#fb923c"/>
-<text x="580" y="{y0 + 310}" font-family="{font}" font-size="84" font-weight="700" fill="#f4f2ec">{esc(p["name"])}</text>
-<text x="580" y="{y0 + 380}" font-family="{font}" font-size="32" fill="#c9c6bd">AI student, Babeș-Bolyai University</text>
-<text x="580" y="{y0 + 428}" font-family="{font}" font-size="32" fill="#c9c6bd">Co-founder of Resto</text>
-<text x="580" y="{y0 + 520}" font-family="{font}" font-size="26" fill="#fb923c">{esc(host)}</text>
-</svg>"""
-    svg_path = os.path.join(tmp, "og.svg")
-    with open(svg_path, "w", encoding="utf-8") as f:
-        f.write(svg)
-    og = os.path.join(ASSETS, OG_FILE)
-    try:
-        subprocess.run(["qlmanage", "-t", "-s", "1200", "-o", tmp, svg_path],
-                       check=True, capture_output=True)
-        png = svg_path + ".png"
-        cropped = os.path.join(tmp, "og_crop.png")
-        subprocess.run(["sips", "-c", "630", "1200", png, "--out", cropped], check=True, capture_output=True)
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "85", cropped, "--out", og],
-                       check=True, capture_output=True)
-    except (OSError, subprocess.CalledProcessError):
-        print("Could not draw the Open Graph card; reusing the avatar instead.")
-        shutil.copyfile(avatar, og)
     shutil.rmtree(tmp, ignore_errors=True)
-    print(f"images refreshed: avatar {w}x{h}, og {jpeg_size(og)}")
+    print(f"avatar refreshed: {jpeg_size(avatar)}")
 
 
 # --------------------------------------------------------------------------
@@ -592,6 +558,8 @@ class Site:
             cur = ' aria-current="page"' if section == "/ro/" else ""
             nav_items.append(f'<li><a href="/ro/" hreflang="ro" lang="ro"{cur}>Română</a></li>')
         skip = "Sari la conținut" if lang == "ro" else "Skip to content"
+        home = "/ro/" if lang == "ro" else "/"
+        menu_label = "Meniu" if lang == "ro" else "Menu"
         nav_label = "Navigare principală" if lang == "ro" else "Main"
         updated_label = "Actualizat" if lang == "ro" else "Last updated"
         p = f["person"]
@@ -601,14 +569,17 @@ class Site:
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 {canonical_html}{alt_html}<meta name="robots" content="{robots}">
 <meta name="author" content="{esc(p["name"])}">
-<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#efe1cd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1526" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="{FAVICON}">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="{og_type}">
@@ -633,10 +604,10 @@ class Site:
 <a class="skip" href="#main">{skip}</a>
 <header class="site-header">
 <div class="wrap">
-<a class="wordmark" href="/">Iustin Epanu<span>.</span></a>
-<nav aria-label="{nav_label}"><ul class="nav">
+<a class="wordmark" href="{home}">{MARK}<span>Iustin Epanu</span></a>
+<nav aria-label="{nav_label}"><details class="menu"><summary>{menu_label}</summary><ul class="nav">
 {chr(10).join(nav_items)}
-</ul></nav>
+</ul></details></nav>
 </div>
 </header>
 <main id="main">
@@ -652,6 +623,7 @@ class Site:
 </ul>
 </div>
 </footer>
+<script src="/site.js" defer></script>
 </body>
 </html>
 """
@@ -798,34 +770,71 @@ def accomplishments(facts):
     ]
 
 
-def accomplishments_table(facts, lang="en"):
-    head = ("Ce", "Când", "Dovadă") if lang == "ro" else ("What", "When", "Proof")
-    none_label = "Nepublicat" if lang == "ro" else "Not published"
+# Rows of accomplishments() that the letters do not cover, by project or page link.
+REST_LINKS = ("/projects/cadpilot/", "/projects/cnc-assistant/", "/about/#certifications")
+
+
+def rest_list(facts, lang="en"):
+    """The dated accomplishments that have no letter of their own."""
     rows = []
     for r in accomplishments(facts):
-        what = r[lang]
-        when = r["when_" + lang]
+        if r["link"] not in REST_LINKS and "LaunchUp" not in r["en"]:
+            continue
+        proof = ""
         if r["proof"]:
-            if r.get("proof_" + lang):
-                label = r["proof_" + lang]
-            elif "linkedin.com/posts/" in r["proof"]:
+            if "linkedin.com/posts/" in r["proof"]:
                 label = "Postare LinkedIn" if lang == "ro" else "LinkedIn post"
             else:
-                label = short_url(r["proof"])
-            proof = ext_link(r["proof"], label)
-        else:
-            proof = f'<span class="muted">{none_label}</span>'
-        what_html = f'<a href="{link(r["link"])}">{esc(what)}</a>' if lang == "en" else esc(what)
-        rows.append(
-            f'<tr><td class="what" data-label="{head[0]}">{what_html}</td>'
-            f'<td class="when" data-label="{head[1]}">{esc(when)}</td>'
-            f'<td class="proof" data-label="{head[2]}">{proof}</td></tr>'
-        )
-    return (
-        '<div class="table-wrap"><table class="stack">'
-        f'<thead><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th><th scope="col">{head[2]}</th></tr></thead>'
-        f'<tbody>\n{chr(10).join(rows)}\n</tbody></table></div>'
-    )
+                label = proof_label(r["proof"])
+            proof = f'<p class="go">{ext_link(r["proof"], label)}</p>'
+        what = f'<a href="{link(r["link"])}">{esc(r[lang])}</a>' if lang == "en" else esc(r[lang])
+        rows.append(f'<li><p class="when">{esc(r["when_" + lang])}</p><p>{what}</p>{proof}</li>')
+    return f'<ul class="rest">{"".join(rows)}</ul>'
+
+
+def hero_html(site, lang, line):
+    cta = ("Vezi realizările", "CV") if lang == "ro" else ("See the achievements", "CV")
+    return f"""<section class="hero">
+<div class="hero-text">
+<h1>Iustin Epanu</h1>
+<p class="line">{esc(line)}</p>
+<p class="cta"><a class="btn primary" href="#{letters.LETTERS[0]["id"]}">{cta[0]}</a><a class="btn" href="/cv/">{cta[1]}</a></p>
+</div>
+<div class="seal">
+<div class="ring" aria-hidden="true">{letters.ring(lang, hidden=True)}</div>
+{avatar_img(site)}
+</div>
+</section>"""
+
+
+def dial_html(lang):
+    k = 1 if lang == "ro" else 0
+    head = ("Eleven letters, eleven achievements", "Turn the dial or just scroll.")
+    if k:
+        head = ("Unsprezece litere, unsprezece realizări", "Rotește cadranul sau derulează.")
+    more = ("Read more", "Mai mult")[k]
+    items = []
+    for x in letters.LETTERS:
+        title, fig, label, text = x[lang]
+        proof = ext_link(x["proof"], x["proof_label"][k], cls="btn")
+        hl = ' hreflang="en"' if k else ""
+        items.append(f"""<li id="{x["id"]}">
+<p class="when">{esc(x["when"][k])}</p>
+<h3><span class="k{x["letter"]}">{esc(title[0])}</span>{esc(title[1:])}</h3>
+<p class="fig"><strong>{esc(fig)}</strong> {esc(label)}</p>
+<p>{esc(text)}</p>
+<p class="cta"><a class="btn solid" href="{link(x["page"])}"{hl}>{more}</a>{proof}</p>
+</li>""")
+    nav = ("Achievements by letter", "Realizări după literă")[k]
+    return f"""<section class="letters" id="{"realizari" if k else "accomplishments"}">
+<header><h2>{head[0]}</h2><p>{head[1]}</p></header>
+<div class="track">
+<ol>
+{chr(10).join(items)}
+</ol>
+<nav class="dial" aria-label="{nav}"><div class="disc"><div class="ring">{letters.ring(lang)}</div></div><p class="now" aria-hidden="true"></p></nav>
+</div>
+</section>"""
 
 
 def main_profiles_html(facts):
@@ -925,20 +934,16 @@ def build_home(site):
     desc = clip("Iustin Epanu (George-Iustin Epanu) is a Romanian AI engineer and AI student at Babeș-Bolyai University. "
                 "He built waggle and is CEO of Phage, winner of the 12th CASSINI Hackathon Romania.")
     # The legal name has its own line right under the lede, so the lede skips it.
-    body = f"""<div class="wrap wide">
-<section class="hero">
-{avatar_img(site)}
-<div>
-<p class="kicker">Cluj-Napoca, Romania</p>
-<h1>Iustin Epanu</h1>
-</div>
-</section>
+    body = f"""{hero_html(site, "en", "AI engineer. Built waggle, leads Phage, runs 30B models on a laptop.")}
+{dial_html("en")}
+<div class="wrap wide after">
+<h2>Also on the record</h2>
+{rest_list(f, "en")}
+
+<h2>Who he is</h2>
 <p class="lede">{esc(visible_one_liner(p))}</p>
 <p class="legal">Legal name: <strong>{esc(p["legalName"])}</strong>. He goes by Iustin.</p>
 {main_profiles_html(f)}
-
-<h2 id="accomplishments">Accomplishments</h2>
-{accomplishments_table(f, "en")}
 
 <h2>More about Iustin</h2>
 <ul class="cards">
@@ -975,20 +980,16 @@ def build_ro(site):
             "ediții CASSINI Hackathon România.")
     desc = clip("Iustin Epanu (George-Iustin Epanu), inginer AI român și student la Inteligență Artificială la "
                 "Universitatea Babeș-Bolyai, creatorul waggle și CEO al Phage, câștigătoare CASSINI Hackathon România.")
-    body = f"""<div class="wrap wide">
-<section class="hero">
-{avatar_img(site)}
-<div>
-<p class="kicker">Cluj-Napoca, România</p>
-<h1>Iustin Epanu</h1>
-</div>
-</section>
+    body = f"""{hero_html(site, "ro", "Inginer AI. A construit waggle, conduce Phage, rulează modele de 30B pe laptop.")}
+{dial_html("ro")}
+<div class="wrap wide after">
+<h2>Și altele</h2>
+{rest_list(f, "ro")}
+
+<h2>Cine este</h2>
 <p class="lede">{esc(lede)}</p>
 <p class="legal">Nume legal: <strong>{esc(p["legalName"])}</strong>. Folosește prenumele Iustin. Profilurile sale oficiale sunt listate pe <a href="/about/#profiles" hreflang="en">pagina Despre</a>.</p>
 {main_profiles_html(f)}
-
-<h2 id="realizari">Realizări</h2>
-{accomplishments_table(f, "ro")}
 
 <h2>Mai multe despre Iustin</h2>
 <p>Paginile de mai jos sunt în limba engleză.</p>
@@ -1648,10 +1649,8 @@ def check_output():
 
 def build():
     facts = load_facts()
-    for name in (AVATAR_FILE, OG_FILE):
-        if not os.path.exists(os.path.join(ASSETS, name)):
-            make_images(facts)
-            break
+    if not os.path.exists(os.path.join(ASSETS, AVATAR_FILE)):
+        make_images(facts)
 
     cname = None
     cname_path = os.path.join(OUT, "CNAME")
@@ -1668,7 +1667,9 @@ def build():
         write("CNAME", cname)
 
     shutil.copyfile(os.path.join(STATIC, "style.css"), os.path.join(OUT, "style.css"))
-    for name in (AVATAR_FILE, OG_FILE):
+    shutil.copyfile(os.path.join(STATIC, "site.js"), os.path.join(OUT, "site.js"))
+    shutil.copytree(os.path.join(STATIC, "fonts"), os.path.join(OUT, "fonts"))
+    for name in (AVATAR_FILE, OG_FILE, "apple-touch-icon.png"):
         shutil.copyfile(os.path.join(ASSETS, name), os.path.join(OUT, name))
     write(".nojekyll", "")
     write(f"{INDEXNOW_KEY}.txt", INDEXNOW_KEY)

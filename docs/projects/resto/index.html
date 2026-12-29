@@ -2,15 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Resto (2026), a project by Iustin Epanu</title>
 <meta name="description" content="Resto shows which restaurants have tables free right now, live from their POS. Co-founded by Iustin Epanu in 2026.">
 <link rel="canonical" href="https://iustin-epanu.github.io/projects/resto/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Iustin Epanu">
-<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b93d0b'/%3E%3Ctext x='32' y='43' font-family='Helvetica%2CArial%2Csans-serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EIE%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#efe1cd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1526" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2314233f'/%3E%3Cpath d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='%23d3a877'/%3E%3Cpath d='M18 17h8v30h-8z' fill='%23fbf6ee'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <meta property="og:type" content="website">
@@ -113,8 +116,8 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap">
-<a class="wordmark" href="/">Iustin Epanu<span>.</span></a>
-<nav aria-label="Main"><ul class="nav">
+<a class="wordmark" href="/"><svg class="mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><circle cx='32' cy='32' r='32' fill='#14233f'/><path d='M29 17h18v7H29zM29 28.5h14v7H29zM29 40h18v7H29z' fill='#d3a877'/><path d='M18 17h8v30h-8z' fill='#fbf6ee'/></svg><span>Iustin Epanu</span></a>
+<nav aria-label="Main"><details class="menu"><summary>Menu</summary><ul class="nav">
 <li><a href="/">Home</a></li>
 <li><a href="/about/">About</a></li>
 <li><a href="/projects/" aria-current="page">Projects</a></li>
@@ -122,7 +125,7 @@
 <li><a href="/cv/">CV</a></li>
 <li><a href="/faq/">FAQ</a></li>
 <li><a href="/ro/" hreflang="ro" lang="ro">Română</a></li>
-</ul></nav>
+</ul></details></nav>
 </div>
 </header>
 <main id="main">
@@ -151,5 +154,6 @@
 </ul>
 </div>
 </footer>
+<script src="/site.js" defer></script>
 </body>
 </html>

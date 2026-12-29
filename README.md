@@ -31,7 +31,8 @@ That drops private-only keys before writing `facts.json` here.
 | `build.py` | Static site generator, Python 3 standard library only |
 | `facts.json` | The facts every page is built from |
 | `content/writing/*.html` | Articles (see below) |
-| `static/style.css` | The single hand-written stylesheet |
+| `letters.py` | The home page dial: one achievement per letter of IUSTIN EPANU, in English and Romanian |
+| `static/` | Stylesheet, the dial script (`site.js`) and the self-hosted fonts (Gloock and Figtree, SIL Open Font License) |
 | `assets/` | Avatar and Open Graph image, copied into `docs/` on build |
 | `docs/` | Generated site. GitHub Pages serves this folder. Do not edit by hand |
 | `.github/workflows/indexnow.yml` | Pings IndexNow with the pages a deploy added, changed or deleted |
@@ -46,12 +47,14 @@ The build wipes and regenerates `docs/` (keeping `docs/CNAME` if present), and
 the output depends only on the inputs, so running it twice gives the same
 files. It fails if any generated file contains an em dash or an en dash.
 
-To re-download the avatar from the URL in `facts.json` and redraw the
-1200x630 Open Graph card (macOS only, it uses `sips` and `qlmanage`):
+To re-download the avatar from the URL in `facts.json` (macOS, uses `sips`):
 
 ```sh
 python3 build.py --images
 ```
+
+The Open Graph card is `assets/og-card.html`. Serve the repository root, open
+that page at 1200x630, screenshot it and save it as `assets/og-image.jpg`.
 
 Preview locally:
 
@@ -93,8 +96,7 @@ is used for the sitemap and the BlogPosting markup. The article appears at
 3. Update `SITE` and `HOST` in `.github/workflows/indexnow.yml`.
 4. Commit, push, then set the custom domain under the repository's
    Settings, Pages, and point DNS at GitHub Pages as GitHub documents.
-5. Optionally redraw the Open Graph card so it shows the new address:
-   `python3 build.py --images`.
+5. Optionally redraw the Open Graph card so it shows the new address.
 
 Canonical links, the sitemap, `robots.txt`, `llms.txt`, Open Graph tags and
 all JSON-LD `@id` values follow `BASE_URL`, so nothing else needs editing.

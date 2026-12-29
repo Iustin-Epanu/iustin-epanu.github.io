@@ -62,6 +62,7 @@
     ],
     "avatar": "https://avatars.githubusercontent.com/u/132597312?v=4",
     "jobTitle": "AI Engineer",
+    "tagline": "AI Visionary",
     "summary": "AI engineer who turns agentic AI into shipped products. He built waggle, which lets a whole team's AI coding agents (Claude Code, Codex, Gemini CLI, Cursor and others) work together across machines, end to end encrypted. He is co-founder and CEO of Phage, 1st place at the 12th CASSINI Hackathon Romania (EU Space Programme), and placed 9th worldwide at the Cloudflight Coding Contest. He also built a local LLM stack that runs a 30B model offline on a 24 GB laptop, with custom Metal GPU kernels and a custom LoRA. Second-year AI student at Babeș-Bolyai University with a 9.83 / 10 average.",
     "skillGroups": {
       "LLMs and AI agents": [

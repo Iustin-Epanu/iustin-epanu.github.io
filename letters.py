@@ -88,22 +88,17 @@ LETTERS = [
          proof="https://www.cs.ubbcluj.ro/", proof_label=("Faculty website", "Site-ul facultății")),
 ]
 
-SLOTS = 13            # 6 letters, a dot, 5 letters, a dot
-STEP = 360 / SLOTS
-
-
 def slot(i):
+    """Place on a ring of 13: 6 letters, a dot, 5 letters, a dot."""
     return i if i < 6 else i + 1
 
 
-def ring(lang, hidden=False):
+def ring(lang):
     """The eleven letters (as links) and two dots, placed around a circle by CSS."""
-    k = 0 if lang == "en" else 1
     out = []
     for i, x in enumerate(LETTERS):
         label = f"{x['letter']}: {x[lang][0]}"
-        attr = ' tabindex="-1"' if hidden else f' aria-label="{label}"'
-        out.append(f'<a style="--s:{slot(i)}" href="#{x["id"]}"{attr}><b>{x["letter"]}</b></a>')
+        out.append(f'<a style="--s:{slot(i)}" href="#{x["id"]}" aria-label="{label}"><b>{x["letter"]}</b></a>')
         if i in (5, 10):
             out.append(f'<i style="--s:{slot(i) + 1}"></i>')
     return "".join(out)
